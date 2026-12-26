@@ -221,4 +221,28 @@ test.describe("Projects carousel and Details dialog (#395)", () => {
 
         expect(Math.round(last)).toBeGreaterThan(Math.round(grid * 0.9));
     });
+
+    for (const viewport of [{width: 375, height: 812}, {width: 768, height: 1024}, {width: 1440, height: 900}]) {
+        test("Details close button sits fully above the carousel at " + viewport.width + "px", async ({page}) => {
+            await page.setViewportSize(viewport);
+            await page.goto("/Projects", {waitUntil: "networkidle"});
+            await detailsButtons(page).first().click();
+            const dialog = page.getByRole("dialog");
+            await expect(dialog).toBeVisible();
+            const close = await dialog.getByRole("button", {name: /^Close details for /}).boundingBox();
+            const media = await dialog.getByRole("region").boundingBox();
+            const clear = !!close && !!media && close.y + close.height <= media.y + 0.5;
+
+            expect(clear).toBe(true);
+        });
+
+        test("Details close button is at least 44x44px at " + viewport.width + "px", async ({page}) => {
+            await page.setViewportSize(viewport);
+            await page.goto("/Projects", {waitUntil: "networkidle"});
+            await detailsButtons(page).first().click();
+            const close = await page.getByRole("dialog").getByRole("button", {name: /^Close details for /}).boundingBox();
+
+            expect(!!close && close.width >= 44 && close.height >= 44).toBe(true);
+        });
+    }
 });
