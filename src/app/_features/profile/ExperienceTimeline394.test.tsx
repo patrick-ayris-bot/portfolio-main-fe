@@ -1,8 +1,8 @@
 import React from "react";
-import {fireEvent, render, screen, within} from "@testing-library/react";
+import {act, fireEvent, render, screen, within} from "@testing-library/react";
 import Experience from "./Experience";
 import TabSelector from "./Experience/Standard/TabSelector";
-import TabSelectorButtons, {getKeyboardTargetIndex, scrollTabIntoView} from "./Experience/Standard/TabSelectorButtons";
+import TabSelectorButtons, {getKeyboardTargetIndex, isScrolledToEnd, scrollTabIntoView} from "./Experience/Standard/TabSelectorButtons";
 import TabSelectorBody from "./Experience/Standard/TabSelectorBody";
 import TabSelectorBodyHeader from "./Experience/Standard/TabSelectorBodyHeader";
 import CompanyMonogram from "./Experience/Standard/CompanyMonogram";
@@ -332,7 +332,7 @@ describe("Experience role detail panel", () => {
     it("Given_AClosedRangeRole_When_Rendered_Then_TheCalculatedDurationFollowsTheTenure", () => {
         render(<Experience jobExperience={jobs} now={new Date(2026, 11, 27)}/>);
 
-        expect(screen.getByText("January 2020 - December 2021 · 2 yrs")).toBeInTheDocument();
+        expect(screen.getByRole("tabpanel").querySelector("p.tabular-nums")).toHaveTextContent(/^January 2020 - December 2021 · 2 yrs$/);
     });
 
     it("Given_AnUnparseableTenure_When_Rendered_Then_OnlyTheTenureIsShown", () => {
@@ -352,13 +352,13 @@ describe("Experience role detail panel", () => {
     it("Given_APresentRole_When_RenderedWithAClock_Then_TheDurationIsCalculatedFromThatClock", () => {
         render(<Experience jobExperience={[job({Tenure: "December 2024 - Present"})]} now={new Date(2026, 11, 27)}/>);
 
-        expect(screen.getByText("December 2024 - Present · 2 yrs 1 mo")).toBeInTheDocument();
+        expect(screen.getByRole("tabpanel").querySelector("p.tabular-nums")).toHaveTextContent(/^December 2024 - Present · 2 yrs 1 mo$/);
     });
 
     it("Given_AnExplicitDuration_When_Rendered_Then_TheOverrideIsShown", () => {
         render(<Experience jobExperience={[job({duration: "3 yrs"})]}/>);
 
-        expect(screen.getByText("January 2020 - December 2021 · 3 yrs")).toBeInTheDocument();
+        expect(screen.getByRole("tabpanel").querySelector("p.tabular-nums")).toHaveTextContent(/^January 2020 - December 2021 · 3 yrs$/);
     });
 
     it("Given_ARole_When_Rendered_Then_TheCompanyIsIntroducedByAMutedAt", () => {
@@ -523,5 +523,134 @@ describe("Experience company monogram", () => {
         render(<TabSelector jobExperience={jobs}/>);
 
         expect(screen.getByText("BC")).toHaveClass("bg-page");
+    });
+});
+
+describe("Experience mobile strip fade mask", () => {
+    const strip = () => screen.getByRole("tablist");
+    const setStripMetrics = (el: HTMLElement, metrics: {scrollLeft: number; clientWidth: number; scrollWidth: number}) => {
+        Object.defineProperty(el, "scrollLeft", {configurable: true, value: metrics.scrollLeft});
+        Object.defineProperty(el, "clientWidth", {configurable: true, value: metrics.clientWidth});
+        Object.defineProperty(el, "scrollWidth", {configurable: true, value: metrics.scrollWidth});
+    };
+
+    it.each([
+        [{scrollLeft: 0, clientWidth: 300, scrollWidth: 900}, false],
+        [{scrollLeft: 600, clientWidth: 300, scrollWidth: 900}, true],
+        [{scrollLeft: 599.5, clientWidth: 300, scrollWidth: 900}, true],
+        [{scrollLeft: 0, clientWidth: 300, scrollWidth: 300}, true],
+    ])("Given_StripMetrics_%o_When_Checked_Then_AtEndIs_%s", (metrics, expected) => {
+        expect(isScrolledToEnd(metrics)).toBe(expected);
+    });
+
+    it("Given_AStripWithoutOverflowInJsdom_When_Rendered_Then_TheStripIsMarkedAtEnd", () => {
+        render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="a" openExperience={jest.fn()}/>);
+
+        expect(strip()).toHaveAttribute("data-at-end", "true");
+    });
+
+    it("Given_AStripThatOverflows_When_Rendered_Then_TheRightEdgeFadeMaskIsApplied", () => {
+        render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="a" openExperience={jest.fn()}/>);
+
+        expect(strip()).toHaveClass("[mask-image:linear-gradient(to_right,black_85%,transparent)]");
+    });
+
+    it("Given_AnOverflowingStrip_When_ScrolledToItsRightEnd_Then_TheStripIsMarkedAtEnd", () => {
+        render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="a" openExperience={jest.fn()}/>);
+        setStripMetrics(strip(), {scrollLeft: 600, clientWidth: 300, scrollWidth: 900});
+        fireEvent.scroll(strip());
+
+        expect(strip()).toHaveAttribute("data-at-end", "true");
+    });
+
+    it("Given_AStripAtItsRightEnd_When_Rendered_Then_TheMaskIsTurnedOffAtEnd", () => {
+        render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="a" openExperience={jest.fn()}/>);
+
+        expect(strip()).toHaveClass("data-[at-end=true]:[mask-image:none]");
+    });
+
+    it("Given_AStripScrolledToItsEnd_When_ScrolledBack_Then_TheStripIsNotMarkedAtEnd", () => {
+        render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="a" openExperience={jest.fn()}/>);
+        setStripMetrics(strip(), {scrollLeft: 600, clientWidth: 300, scrollWidth: 900});
+        fireEvent.scroll(strip());
+        setStripMetrics(strip(), {scrollLeft: 200, clientWidth: 300, scrollWidth: 900});
+        fireEvent.scroll(strip());
+
+        expect(strip()).toHaveAttribute("data-at-end", "false");
+    });
+
+    it("Given_AStripThatDoesNotOverflow_When_TheWindowIsResized_Then_TheStripIsMarkedAtEnd", () => {
+        render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="a" openExperience={jest.fn()}/>);
+        setStripMetrics(strip(), {scrollLeft: 0, clientWidth: 1200, scrollWidth: 1200});
+        fireEvent(window, new Event("resize"));
+
+        expect(strip()).toHaveAttribute("data-at-end", "true");
+    });
+
+    it("Given_ResizeObserverSupport_When_TheStripIsResizedToItsEnd_Then_TheStripIsMarkedAtEnd", () => {
+        let callback: () => void = () => undefined;
+        const disconnect = jest.fn();
+        (globalThis as {ResizeObserver?: unknown}).ResizeObserver = class {
+            constructor(cb: () => void) {
+                callback = cb;
+            }
+            observe() {}
+            disconnect = disconnect;
+        };
+        const {unmount} = render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="a" openExperience={jest.fn()}/>);
+        setStripMetrics(strip(), {scrollLeft: 600, clientWidth: 300, scrollWidth: 900});
+        act(() => callback());
+        const atEnd = strip().getAttribute("data-at-end");
+        unmount();
+        delete (globalThis as {ResizeObserver?: unknown}).ResizeObserver;
+
+        expect([atEnd, disconnect.mock.calls.length]).toEqual(["true", 1]);
+    });
+
+    it("Given_TheStrip_When_Unmounted_Then_ItsScrollListenerIsRemoved", () => {
+        const {unmount} = render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="a" openExperience={jest.fn()}/>);
+        const remove = jest.spyOn(strip(), "removeEventListener");
+        unmount();
+
+        expect(remove).toHaveBeenCalledWith("scroll", expect.any(Function));
+    });
+    it("Given_TheLastRoleIsActive_When_Rendered_Then_TheStripIsMarkedAtEndBeforeScrollingFinishes", () => {
+        render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="c" openExperience={jest.fn()}/>);
+
+        expect(strip()).toHaveAttribute("data-at-end", "true");
+    });
+
+    it("Given_ARoleBeforeTheLastIsActive_When_TheStripIsNotScrolledToItsEnd_Then_TheStripIsNotMarkedAtEnd", () => {
+        render(<TabSelectorButtons jobExperience={jobs} companyInBodyId="b" openExperience={jest.fn()}/>);
+        setStripMetrics(strip(), {scrollLeft: 100, clientWidth: 300, scrollWidth: 900});
+        fireEvent.scroll(strip());
+
+        expect(strip()).toHaveAttribute("data-at-end", "false");
+    });
+});
+
+describe("Experience duration wrapping", () => {
+    it("Given_ARoleWithADuration_When_Rendered_Then_TheSeparatorAndDurationStayOnOneLine", () => {
+        render(<Experience jobExperience={jobs} now={new Date(2026, 11, 27)}/>);
+
+        expect(screen.getByTestId("role-duration")).toHaveClass("whitespace-nowrap");
+    });
+
+    it("Given_ARoleWithADuration_When_Rendered_Then_TheSeparatorIsInsideTheNoWrapDuration", () => {
+        render(<Experience jobExperience={jobs} now={new Date(2026, 11, 27)}/>);
+
+        expect(screen.getByTestId("role-duration")).toHaveTextContent(/^· 2 yrs$/);
+    });
+
+    it("Given_ARoleWithoutADuration_When_Rendered_Then_NoDurationPieceIsRendered", () => {
+        render(<Experience jobExperience={[job({Tenure: "February - August 2022"})]}/>);
+
+        expect(screen.queryByTestId("role-duration")).not.toBeInTheDocument();
+    });
+
+    it("Given_ADurationWithoutATenure_When_Rendered_Then_TheDurationIsShownWithoutASeparator", () => {
+        render(<TabSelectorBodyHeader displayedCompany={job({Tenure: ""})} duration="3 yrs"/>);
+
+        expect(screen.getByTestId("role-duration")).toHaveTextContent(/^3 yrs$/);
     });
 });

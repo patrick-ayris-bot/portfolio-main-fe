@@ -200,6 +200,50 @@ test.describe("Experience timeline rail (#394)", () => {
         await expect(page.getByRole("list", {name: "Stack"})).toHaveCount(0);
     });
 
+    for (const vp of [{width: 375, height: 812}, {width: 430, height: 860}]) {
+        test(`shows the active last tab fully and unmasked at the end of the strip at ${vp.width}px`, async ({page}) => {
+            await page.setViewportSize({width: vp.width, height: vp.height});
+            await page.goto("/Experience", {waitUntil: "networkidle"});
+            const allTabs = tabs(page);
+            await allTabs.last().click();
+            await expect(page.getByRole("tablist")).toHaveAttribute("data-at-end", "true");
+            const state = await allTabs.last().evaluate((tab) => {
+                const strip = tab.parentElement!;
+                const label = tab.querySelector(".text-sm.font-semibold")!.getBoundingClientRect();
+                const box = strip.getBoundingClientRect();
+                const mask = getComputedStyle(strip).maskImage || getComputedStyle(strip).getPropertyValue("-webkit-mask-image");
+                return {
+                    labelInside: label.left >= box.left - 1 && label.right <= box.right + 1,
+                    masked: mask !== "none" && mask !== "",
+                };
+            });
+            expect(state).toEqual({labelInside: true, masked: false});
+        });
+
+        test(`keeps the right-edge fade on the mobile strip before it reaches its end at ${vp.width}px`, async ({page}) => {
+            await page.setViewportSize({width: vp.width, height: vp.height});
+            await page.goto("/Experience", {waitUntil: "networkidle"});
+            await expect(page.getByRole("tablist")).toHaveAttribute("data-at-end", "false");
+            const mask = await page.getByRole("tablist").evaluate((strip) =>
+                getComputedStyle(strip).maskImage || getComputedStyle(strip).getPropertyValue("-webkit-mask-image"));
+            expect(mask).toContain("linear-gradient");
+        });
+    }
+
+    for (const vp of [{width: 320, height: 720}, {width: 430, height: 860}]) {
+        test(`keeps the duration and its separator on one line at ${vp.width}px`, async ({page}) => {
+            await page.setViewportSize({width: vp.width, height: vp.height});
+            await page.goto("/Experience", {waitUntil: "networkidle"});
+            await tabs(page).last().click();
+            const lines = await page.getByTestId("role-duration").evaluate((el) => {
+                const range = document.createRange();
+                range.selectNodeContents(el);
+                return new Set(Array.from(range.getClientRects()).map((rect) => Math.round(rect.top))).size;
+            });
+            expect(lines).toBe(1);
+        });
+    }
+
     test("has a single h1 and no skipped heading levels", async ({page}) => {
         await page.goto("/Experience", {waitUntil: "networkidle"});
         const levels = await page.locator("main h1, main h2, main h3, main h4, main h5, main h6")

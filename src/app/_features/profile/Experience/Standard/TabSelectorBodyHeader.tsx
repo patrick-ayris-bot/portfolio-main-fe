@@ -31,7 +31,8 @@ export const TabSelectorBodyHeader: React.FC<ITabSelectorBodyHeaderProps> = ({
     displayedCompany,
     duration,
 }) => {
-    const tenureLine = [displayedCompany.Tenure?.trim(), duration?.trim()].filter(Boolean).join(" · ");
+    const tenure = displayedCompany.Tenure?.trim() ?? "";
+    const durationText = duration?.trim() ?? "";
 
     return (
         <div className="flex items-start gap-3">
@@ -45,7 +46,20 @@ export const TabSelectorBodyHeader: React.FC<ITabSelectorBodyHeaderProps> = ({
                         <span className="text-muted">at</span>{" "}<CompanyLink company={displayedCompany}/>
                     </span>
                 </div>
-                {tenureLine && <p className="text-sm text-muted tabular-nums">{tenureLine}</p>}
+                {(tenure || durationText) && (
+                    <p className="text-sm text-muted tabular-nums">
+                        {tenure}
+                        {durationText && (
+                            <>
+                                {tenure && " "}
+                                {/* Keep the separator and duration together so they wrap as one piece. */}
+                                <span className="whitespace-nowrap" data-testid="role-duration">
+                                    {tenure ? `· ${durationText}` : durationText}
+                                </span>
+                            </>
+                        )}
+                    </p>
+                )}
             </div>
         </div>
     );

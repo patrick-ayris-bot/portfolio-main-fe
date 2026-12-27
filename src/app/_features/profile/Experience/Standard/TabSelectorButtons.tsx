@@ -1,6 +1,6 @@
 "use client";
 
-import React, {useEffect, useRef, useState} from "react";
+import React, {useCallback, useEffect, useRef, useState} from "react";
 import {IJobInfo} from "@/app/_models/user";
 import CompanyMonogram from "./CompanyMonogram";
 import {panelElementId, tabElementId} from "./experienceTabIds";
@@ -48,6 +48,42 @@ export const scrollTabIntoView = (tab: HTMLElement | null | undefined): void => 
     });
 };
 
+/** True when a horizontal scroll strip is scrolled to (or does not extend past) its right end. */
+export const isScrolledToEnd = (strip: Pick<HTMLElement, "scrollLeft" | "clientWidth" | "scrollWidth">): boolean =>
+    strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+
+/**
+ * Tracks whether the mobile tab strip is at its right end, so the right-edge fade mask can be
+ * turned off there and the last tab is never faded. Re-checks on scroll, resize, and content changes.
+ */
+const useStripAtEnd = (stripRef: React.RefObject<HTMLDivElement | null>, contentKey: string): boolean => {
+    const [atEnd, setAtEnd] = useState(false);
+
+    const update = useCallback(() => {
+        const strip = stripRef.current;
+        if (strip) {
+            setAtEnd(isScrolledToEnd(strip));
+        }
+    }, [stripRef]);
+
+    useEffect(() => {
+        update();
+        const strip = stripRef.current;
+        strip?.addEventListener("scroll", update, {passive: true});
+        window.addEventListener("resize", update);
+        const observer = typeof ResizeObserver === "function" ? new ResizeObserver(update) : null;
+        if (strip) {
+            observer?.observe(strip);
+        }
+        return () => {
+            strip?.removeEventListener("scroll", update);
+            window.removeEventListener("resize", update);
+            observer?.disconnect();
+        };
+    }, [stripRef, update, contentKey]);
+
+    return atEnd;
+};
 
 /** Index the keyboard should move to, or null when the key is not a tab navigation key. */
 export const getKeyboardTargetIndex = (
@@ -103,6 +139,12 @@ export const TabSelectorButtons: React.FC<ITabSelectorButtonsProps> = ({
     const isDesktop = useIsDesktopRail();
     const orientation: TabOrientation = isDesktop ? "vertical" : "horizontal";
     const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+    const stripRef = useRef<HTMLDivElement | null>(null);
+    const scrolledToEnd = useStripAtEnd(stripRef, companyInBodyId + ":" + jobExperience.length);
+    // Also treat the strip as "at end" as soon as the last tab is active: the smooth scroll into
+    // view has not finished yet, and the active tab must never sit under the fade.
+    const lastJob = jobExperience[jobExperience.length - 1];
+    const atEnd = scrolledToEnd || lastJob?.id === companyInBodyId;
 
     useEffect(() => {
         // Read the media query directly so the first client render (before the orientation
@@ -126,11 +168,13 @@ export const TabSelectorButtons: React.FC<ITabSelectorButtonsProps> = ({
     return (
         <div className="relative min-w-0 md:w-64 md:shrink-0">
             <div
+                ref={stripRef}
                 id="tab"
+                data-at-end={atEnd ? "true" : "false"}
                 role="tablist"
                 aria-label="Companies"
                 aria-orientation={orientation}
-                className="relative flex flex-row overflow-x-auto md:overflow-visible md:flex-col gap-2 pb-2 md:pb-0 snap-x snap-mandatory md:snap-none [mask-image:linear-gradient(to_right,black_85%,transparent)] md:[mask-image:none]"
+                className="relative flex flex-row overflow-x-auto md:overflow-visible md:flex-col gap-2 pb-2 md:pb-0 snap-x snap-mandatory md:snap-none [mask-image:linear-gradient(to_right,black_85%,transparent)] data-[at-end=true]:[mask-image:none] md:[mask-image:none]"
             >
                 {/* Vertical rail line behind the node dots, from the first dot to the last (desktop only). */}
                 <span
