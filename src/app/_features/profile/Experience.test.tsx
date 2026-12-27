@@ -32,7 +32,7 @@ describe("Experience", () => {
     it("Given_SecondTabClicked_When_Clicked_Then_DisplaysSecondJobDetails", () => {
         render(<Experience jobExperience={mockJobs}/>);
 
-        fireEvent.click(screen.getByRole("tab", {name: "Beta LLC"}));
+        fireEvent.click(screen.getByRole("tab", {name: /^Beta LLC/}));
 
         expect(screen.getByText("Shipped v2")).toBeInTheDocument();
     });

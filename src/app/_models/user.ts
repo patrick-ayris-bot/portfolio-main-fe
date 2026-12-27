@@ -72,6 +72,14 @@ export interface IJobInfo {
     CompanyURL: string;
     Tenure: string;
     BulletPoints: string[];
+    /** Optional company logo for the 32px badge. Falls back to a monogram of the company initials. */
+    logo?: StaticImageData | string;
+    /** Optional explicit duration (for example "2 yrs"). Overrides the duration calculated from `Tenure`. */
+    duration?: string;
+    /** Optional highlighted impact callout. Omitted when unset or blank. */
+    impact?: string;
+    /** Optional role-specific stack tags. Omitted when unset or empty. */
+    stack?: string[];
 }
 
 export interface IProjectCaseStudyLink {

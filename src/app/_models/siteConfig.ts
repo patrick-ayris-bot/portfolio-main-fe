@@ -90,6 +90,14 @@ export interface ISiteCopy {
     focusHeading: string;
     /** Label of the About page link to the Experience section (a decorative arrow is added). */
     seeExperience: string;
+    /** Optional one-line summary under the Experience page heading. Omitted when unset or blank. */
+    experienceSummary?: string;
+    /** Label of the Experience panel button that shows the previous (newer) role. */
+    previousRole: string;
+    /** Label of the Experience panel button that shows the next (older) role. */
+    nextRole: string;
+    /** Uppercase eyebrow above the optional Experience impact callout. */
+    impact: string;
     availability: IAvailabilityCopy;
     notFound: INotFoundCopy;
     errorPage: IErrorPageCopy;
