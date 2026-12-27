@@ -59,7 +59,7 @@ describe("Portfolio card surfaces (#390)", () => {
         expect(container.firstElementChild).toHaveClass("border-border/25");
     });
 
-    it("Given_AnUnselectedCompanyTab_When_Rendered_Then_ItsHoverBorderUsesTheSoftBorder", () => {
+    it("Given_AnUnselectedCompanyTab_When_Rendered_Then_ItsMobileChipBorderUsesTheSoftBorder", () => {
         render(
             <TabSelectorButtons
                 jobExperience={user.jobs}
@@ -69,7 +69,7 @@ describe("Portfolio card surfaces (#390)", () => {
         );
         const unselected = screen.getAllByRole("tab").find((tab) => tab.getAttribute("aria-selected") === "false");
 
-        expect(unselected).toHaveClass("hover:border-border/25");
+        expect(unselected).toHaveClass("max-md:border-border/50");
     });
 
     it("Given_AToolList_When_Rendered_Then_EachToolPillUsesTheSoftBorder", () => {

@@ -26,13 +26,13 @@ describe("TabSelector", () => {
     it("Given_Jobs_When_Rendered_Then_OneTabIsShownPerCompany", () => {
         render(<TabSelector jobExperience={jobs}/>);
 
-        expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["TechCorp", "WebWorks"]);
+        expect(screen.getAllByRole("tab").map((tab) => tab.querySelector(".text-sm.font-semibold")?.textContent)).toEqual(["TechCorp", "WebWorks"]);
     });
 
     it("Given_Jobs_When_Rendered_Then_TheFirstCompanyTabIsSelected", () => {
         render(<TabSelector jobExperience={jobs}/>);
 
-        expect(screen.getByRole("tab", {name: "TechCorp"})).toHaveAttribute("aria-selected", "true");
+        expect(screen.getByRole("tab", {name: /^TechCorp/})).toHaveAttribute("aria-selected", "true");
     });
 
     it("Given_Jobs_When_Rendered_Then_TheFirstCompanyDetailsAreShown", () => {
@@ -43,29 +43,29 @@ describe("TabSelector", () => {
 
     it("Given_TheFirstCompany_When_TheSecondTabIsClicked_Then_TheSecondCompanyDetailsAreShown", () => {
         render(<TabSelector jobExperience={jobs}/>);
-        fireEvent.click(screen.getByRole("tab", {name: "WebWorks"}));
+        fireEvent.click(screen.getByRole("tab", {name: /^WebWorks/}));
 
         expect(within(screen.getByRole("tabpanel")).getByText("Front-End Developer")).toBeInTheDocument();
     });
 
     it("Given_TheFirstCompany_When_TheSecondTabIsClicked_Then_TheSecondTabIsSelected", () => {
         render(<TabSelector jobExperience={jobs}/>);
-        fireEvent.click(screen.getByRole("tab", {name: "WebWorks"}));
+        fireEvent.click(screen.getByRole("tab", {name: /^WebWorks/}));
 
-        expect(screen.getByRole("tab", {name: "WebWorks"})).toHaveAttribute("aria-selected", "true");
+        expect(screen.getByRole("tab", {name: /^WebWorks/})).toHaveAttribute("aria-selected", "true");
     });
 
     it("Given_TheFirstCompany_When_TheSecondTabIsClicked_Then_TheFirstCompanyDetailsAreHidden", () => {
         render(<TabSelector jobExperience={jobs}/>);
-        fireEvent.click(screen.getByRole("tab", {name: "WebWorks"}));
+        fireEvent.click(screen.getByRole("tab", {name: /^WebWorks/}));
 
         expect(screen.queryByText("Software Engineer")).not.toBeInTheDocument();
     });
 
     it("Given_TheSecondCompany_When_TheFirstTabIsClicked_Then_TheFirstCompanyDetailsAreShown", () => {
         render(<TabSelector jobExperience={jobs}/>);
-        fireEvent.click(screen.getByRole("tab", {name: "WebWorks"}));
-        fireEvent.click(screen.getByRole("tab", {name: "TechCorp"}));
+        fireEvent.click(screen.getByRole("tab", {name: /^WebWorks/}));
+        fireEvent.click(screen.getByRole("tab", {name: /^TechCorp/}));
 
         expect(within(screen.getByRole("tabpanel")).getByText("Software Engineer")).toBeInTheDocument();
     });

@@ -92,6 +92,10 @@ export const siteConfig: ISiteConfig = {
         cloudDevOps: "Cloud & DevOps",
         focusHeading: "What I focus on",
         seeExperience: "See experience",
+        // experienceSummary: "6 roles · 2006–present · software, project management, military leadership",
+        previousRole: "Previous role",
+        nextRole: "Next role",
+        impact: "Impact",
         availability: {
             openFullTime: "Open to full time work.",
             openContract: "Open to contract work.",
