@@ -240,3 +240,42 @@ test.describe("Live-site polish (#396) layout and accessibility", () => {
         }
     }
 });
+
+test.describe("Live-site polish (#396) design review fixes", () => {
+    for (const route of ["/Experience", "/Projects"]) {
+        test(`the Next strip on ${route} has no top border`, async ({page}) => {
+            await page.goto(route, {waitUntil: "networkidle"});
+            const border = await page.getByRole("navigation", {name: "Next page"})
+                .evaluate((el) => getComputedStyle(el).borderTopWidth);
+
+            expect(border).toBe("0px");
+        });
+
+        test(`the Next strip arrow on ${route} is spaced from the label`, async ({page}) => {
+            await page.goto(route, {waitUntil: "networkidle"});
+            const gap = await page.getByRole("navigation", {name: "Next page"}).locator("a").evaluate((link) => {
+                const range = document.createRange();
+                range.selectNodeContents(link.firstChild as Node);
+                const arrow = link.querySelector("span") as HTMLElement;
+                return arrow.getBoundingClientRect().left - range.getBoundingClientRect().right;
+            });
+
+            expect(gap).toBeGreaterThanOrEqual(3.5);
+        });
+    }
+
+    for (const width of [375, 1440]) {
+        test(`the reply caption lines up with the email text at ${width}px`, async ({page}) => {
+            await page.setViewportSize({width, height: 900});
+            await page.goto("/Contact", {waitUntil: "networkidle"});
+            const edges = await page.evaluate(() => {
+                const email = document.querySelector("main a[href^='mailto:'] span") as HTMLElement;
+                const caption = Array.from(document.querySelectorAll("main p span"))
+                    .find((el) => el.textContent?.trim() === "Replies in 24h") as HTMLElement;
+                return [Math.round(caption.getBoundingClientRect().left), Math.round(email.getBoundingClientRect().left)];
+            });
+
+            expect(edges[0]).toBe(edges[1]);
+        });
+    }
+});

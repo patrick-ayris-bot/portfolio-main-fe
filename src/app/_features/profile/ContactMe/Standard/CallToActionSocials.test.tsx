@@ -93,3 +93,18 @@ describe("CallToActionSocials outbound links", () => {
     });
 });
 
+
+describe("CallToActionSocials reply caption alignment", () => {
+    it("Given_AnEmail_When_Rendered_Then_TheCaptionHasASpacerMatchingTheEnvelopeWidth", () => {
+        render(<CallToActionSocials contactInfo={contactInfo}/>);
+
+        expect(screen.getByText("Replies in 24h").parentElement?.querySelector("[aria-hidden='true']"))
+            .toHaveClass("w-[1.5625rem]");
+    });
+
+    it("Given_AnEmail_When_Rendered_Then_TheCaptionRowUsesTheSameGapAsTheEmailLink", () => {
+        render(<CallToActionSocials contactInfo={contactInfo}/>);
+
+        expect(screen.getByText("Replies in 24h").parentElement).toHaveClass("gap-3");
+    });
+});

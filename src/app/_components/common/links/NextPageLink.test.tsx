@@ -41,3 +41,17 @@ describe("NextPageLink", () => {
         expect(container).toBeEmptyDOMElement();
     });
 });
+
+describe("NextPageLink design fixes", () => {
+    it("Given_AnEnabledSection_When_Rendered_Then_TheStripHasNoTopBorder", () => {
+        render(<NextPageLink section="projects" label="Next: Projects"/>);
+
+        expect(screen.getByRole("navigation", {name: "Next page"})).not.toHaveClass("border-t");
+    });
+
+    it("Given_AnEnabledSection_When_Rendered_Then_TheLinkHasAGapBeforeTheArrow", () => {
+        render(<NextPageLink section="projects" label="Next: Projects"/>);
+
+        expect(screen.getByRole("link", {name: /Next: Projects/})).toHaveClass("gap-1");
+    });
+});

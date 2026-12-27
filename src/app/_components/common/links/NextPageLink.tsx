@@ -11,7 +11,7 @@ interface INextPageLinkProps {
 }
 
 const LINK_CLASS =
-    "inline-flex items-center min-h-[44px] text-sm font-medium text-muted hover:text-primary underline underline-offset-4";
+    "inline-flex items-center gap-1 min-h-[44px] text-sm font-medium text-muted hover:text-primary underline underline-offset-4";
 
 /** Page-flow strip below the page content, linking to the next section in the site flow. */
 export const NextPageLink: React.FC<INextPageLinkProps> = ({section, label}) => {
@@ -21,7 +21,7 @@ export const NextPageLink: React.FC<INextPageLinkProps> = ({section, label}) => 
     }
 
     return (
-        <nav aria-label="Next page" className="mt-10 pt-5 border-t border-border/25 flex justify-end">
+        <nav aria-label="Next page" className="mt-10 pt-5 flex justify-end">
             <Link href={path} className={LINK_CLASS}>
                 {label} <span aria-hidden="true">→</span>
             </Link>

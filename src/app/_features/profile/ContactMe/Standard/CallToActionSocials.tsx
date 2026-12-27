@@ -27,7 +27,12 @@ const ContactEmailLink: React.FC<{email: string}> = ({email}) => {
                 <FontAwesomeIcon icon={faEnvelope} size="lg" aria-hidden="true"/>
                 <span>{trimmedEmail}</span>
             </a>
-            <p className="text-xs text-muted">{REPLY_TIME_CAPTION}</p>
+            {/* The spacer matches the lg envelope width (1.25em of the text-base link) and the same gap-3,
+                so the caption lines up with the email text at every size. */}
+            <p className="flex items-center gap-3 text-xs text-muted">
+                <span aria-hidden="true" className="inline-block w-[1.5625rem] shrink-0"/>
+                <span>{REPLY_TIME_CAPTION}</span>
+            </p>
         </li>
     );
 };
