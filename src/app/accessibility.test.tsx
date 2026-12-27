@@ -71,13 +71,13 @@ describe("Accessible names", () => {
         ];
         render(<SocialMediaIcons socialMedia={socials}/>);
 
-        expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual(["GitHub", "LinkedIn"]);
+        expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual(["GitHub (opens in a new tab)", "LinkedIn (opens in a new tab)"]);
     });
 
     it("Given_ASocialLinkWithABlankName_When_TheFooterIconsAreRendered_Then_TheIconLinkStillHasAName", () => {
         render(<SocialMediaIcons socialMedia={[{id: "1", name: "  ", url: "https://example.com", icon: faGithub}]}/>);
 
-        expect(screen.getByRole("link", {name: "Social media profile"})).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Social media profile (opens in a new tab)"})).toBeInTheDocument();
     });
 
     it("Given_AProjectWithOneSourceLink_When_TheFeaturedLinksAreRendered_Then_TheLinkNamesTheProjectSource", () => {

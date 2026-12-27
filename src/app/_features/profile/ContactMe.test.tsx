@@ -26,6 +26,6 @@ describe("ContactMe", () => {
     it("Given_ContactInfo_When_Rendered_Then_DisplaysSocialLinksOnce", () => {
         render(<ContactMe contactInfo={contactInfo}/>);
 
-        expect(screen.getAllByRole("link", {name: "GitHub"})).toHaveLength(1);
+        expect(screen.getAllByRole("link", {name: "GitHub (opens in a new tab)"})).toHaveLength(1);
     });
 });

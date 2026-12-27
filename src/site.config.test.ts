@@ -80,3 +80,41 @@ describe("siteConfig", () => {
         });
     });
 });
+
+describe("siteConfig site URL override", () => {
+    const originalEnv = process.env.NEXT_PUBLIC_SITE_URL;
+
+    afterEach(() => {
+        if (originalEnv === undefined) {
+            delete process.env.NEXT_PUBLIC_SITE_URL;
+        } else {
+            process.env.NEXT_PUBLIC_SITE_URL = originalEnv;
+        }
+        jest.resetModules();
+    });
+
+    const loadSiteUrl = async (): Promise<string> => {
+        jest.resetModules();
+        const {siteConfig: freshConfig} = await import("@/site.config");
+        return freshConfig.site.url;
+    };
+
+    it("Given_NoSiteUrlEnv_When_ConfigLoaded_Then_TheUrlIsTheExampleDomain", async () => {
+        delete process.env.NEXT_PUBLIC_SITE_URL;
+
+        expect(await loadSiteUrl()).toBe("https://example.com");
+    });
+
+    it("Given_ASiteUrlEnv_When_ConfigLoaded_Then_TheUrlIsTheEnvValue", async () => {
+        process.env.NEXT_PUBLIC_SITE_URL = "https://portfolio.example.test";
+
+        expect(await loadSiteUrl()).toBe("https://portfolio.example.test");
+    });
+
+    it("Given_ABlankSiteUrlEnv_When_ConfigLoaded_Then_TheUrlFallsBackToTheExampleDomain", async () => {
+        process.env.NEXT_PUBLIC_SITE_URL = "   ";
+
+        expect(await loadSiteUrl()).toBe("https://example.com");
+    });
+});
+

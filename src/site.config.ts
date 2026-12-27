@@ -16,7 +16,8 @@ export const siteConfig: ISiteConfig = {
         name: "Portfolio Landing Page",
         // Public address of the deployed site, used for canonical, Open Graph,
         // sitemap and robots URLs. Replace the example with the real domain.
-        url: "https://example.com",
+        // NEXT_PUBLIC_SITE_URL overrides this at build time when set (see README).
+        url: process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://example.com",
         // BCP 47 language tag for <html lang="..."> (e.g. "en", "es", "fr-CA").
         lang: "en",
         logo: {
