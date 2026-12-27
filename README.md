@@ -86,6 +86,7 @@ Never put keys or other secrets in `src/site.config.ts`.
 ## Content customization
 
 - `data/user.ts`: name, headline, about text, skills, jobs, projects, contact email and social links.
+- About page (optional): `aboutMe.positioning`, `aboutMe.leadLine`, `aboutMe.highlights` (value/label cards), `aboutMe.focusAreas` (title/description cards), `aboutMe.frameworks` and `aboutMe.cloudDevOps` (extra skill groups). Any of these left out or empty is omitted from the page, with no empty frame. The subtitle under "About" comes from `aboutMe.positioning` when set, otherwise from `copy.aboutSubtitle` in `src/site.config.ts`.
 - Project screenshots: use 16:10 images (the carousel frame is `aspect-[16/10]`) and give each slide unique, descriptive alt text. Screenshots are optional; a project with no images shows a clean fallback instead of a broken image.
 - `public/`: images used by the content, the logo (`logo_mark.svg`) and the resume (`Resume.pdf`). Replace a file with one of the same name, or change the import in `data/user.ts` or the path in `src/site.config.ts`.
 
