@@ -80,7 +80,7 @@ Never put keys or other secrets in `src/site.config.ts`.
 
 ## Lowercase URLs
 
-`next.config.js` redirects the lowercase paths `/aboutme`, `/experience`, `/projects`, `/projects/:slug`, `/contact`, `/articles` and `/styleguide` to the canonical PascalCase routes with a permanent HTTP 308 redirect. Because Next.js matches redirect sources case-insensitively by default, `experimental.caseSensitiveRoutes` is turned on so the canonical routes are not redirected to themselves. Paths in any other casing (for example `/ABOUTME`) return the not-found page.
+The proxy in `src/proxy.ts` redirects the lowercase paths `/aboutme`, `/experience`, `/projects`, `/projects/:slug`, `/contact`, `/articles` and `/styleguide` to the canonical PascalCase routes with a permanent HTTP 308 redirect, keeping the query string. A lowercase alias with a trailing slash (for example `/aboutme/`) first gets Next.js's trailing-slash redirect to `/aboutme`, then the proxy redirects it to `/AboutMe`, so it takes two hops. The proxy compares the path exactly, so the canonical routes are never redirected. These redirects are not configured in `next.config.js`, because Vercel's edge matches `next.config.js` redirect sources case-insensitively and would send each canonical route to itself in a loop. Paths in any other casing (for example `/ABOUTME`) return the not-found page.
 
 ## SEO and metadata
 

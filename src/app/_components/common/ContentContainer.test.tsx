@@ -27,3 +27,23 @@ describe("ContentContainer", () => {
         expect(screen.queryByRole("heading")).not.toBeInTheDocument();
     });
 });
+
+describe("ContentContainer bottom spacing with PageNextLink (#402)", () => {
+    it.each(["has-[[data-page-next-link]]:pb-0", "sm:has-[[data-page-next-link]]:pb-0"])(
+        "Given_TheDefaultContainer_When_Rendered_Then_TheSectionHasClass_%s",
+        (containerClass) => {
+            const {container} = render(<ContentContainer id="Test_id"><p>Test</p></ContentContainer>);
+
+            expect(container.querySelector("section")).toHaveClass(containerClass);
+        },
+    );
+
+    it.each(["pt-8", "pb-8", "sm:pt-12", "sm:pb-12"])(
+        "Given_TheDefaultContainer_When_Rendered_Then_TheSectionKeepsClass_%s",
+        (containerClass) => {
+            const {container} = render(<ContentContainer id="Test_id"><p>Test</p></ContentContainer>);
+
+            expect(container.querySelector("section")).toHaveClass(containerClass);
+        },
+    );
+});
