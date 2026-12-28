@@ -1,14 +1,34 @@
 import {siteConfig} from "@/site.config";
 
 describe("siteConfig", () => {
-    const requiredSections = ["about", "articles", "contact", "experience", "projects"];
+    const requiredSections = ["about", "articles", "contact", "experience", "projects", "styleGuide"];
 
     it("Given_DefaultConfig_When_Read_Then_HasAFlagForEveryRequiredSection", () => {
         expect(Object.keys(siteConfig.sections).sort()).toEqual(requiredSections);
     });
 
-    it("Given_DefaultConfig_When_Read_Then_EverySectionIsOn", () => {
-        expect(Object.values(siteConfig.sections).every(Boolean)).toBe(true);
+    it("Given_DefaultConfig_When_Read_Then_EverySectionExceptArticlesIsOn", () => {
+        const otherSections = Object.entries(siteConfig.sections)
+            .filter(([section]) => section !== "articles")
+            .map(([, enabled]) => enabled);
+
+        expect(otherSections.every(Boolean)).toBe(true);
+    });
+
+    it("Given_DefaultConfig_When_Read_Then_StyleGuideIsOn", () => {
+        expect(siteConfig.sections.styleGuide).toBe(true);
+    });
+
+    it("Given_DefaultConfig_When_Read_Then_StyleGuideIsNotInTheNavigation", () => {
+        expect(siteConfig.navigation.some((item) => item.section === "styleGuide")).toBe(false);
+    });
+
+    it("Given_DefaultConfig_When_Read_Then_ArticlesIsOffForV1", () => {
+        expect(siteConfig.sections.articles).toBe(false);
+    });
+
+    it("Given_DefaultConfig_When_Read_Then_TheSeoDescriptionDoesNotMentionArticles", () => {
+        expect(siteConfig.seo.description.toLowerCase()).not.toContain("articles");
     });
 
     it("Given_DefaultConfig_When_Read_Then_EveryNavItemPointsAtAKnownSection", () => {
@@ -41,7 +61,7 @@ describe("siteConfig", () => {
 
         expect([copy.downloadResume, copy.viewProjects, copy.letsTalk, copy.languages, copy.tools]).toEqual([
             "Download Resume",
-            "View Projects ->",
+            "View Projects →",
             "Let's Talk",
             "Languages",
             "Tools",
@@ -60,3 +80,41 @@ describe("siteConfig", () => {
         });
     });
 });
+
+describe("siteConfig site URL override", () => {
+    const originalEnv = process.env.NEXT_PUBLIC_SITE_URL;
+
+    afterEach(() => {
+        if (originalEnv === undefined) {
+            delete process.env.NEXT_PUBLIC_SITE_URL;
+        } else {
+            process.env.NEXT_PUBLIC_SITE_URL = originalEnv;
+        }
+        jest.resetModules();
+    });
+
+    const loadSiteUrl = async (): Promise<string> => {
+        jest.resetModules();
+        const {siteConfig: freshConfig} = await import("@/site.config");
+        return freshConfig.site.url;
+    };
+
+    it("Given_NoSiteUrlEnv_When_ConfigLoaded_Then_TheUrlIsTheExampleDomain", async () => {
+        delete process.env.NEXT_PUBLIC_SITE_URL;
+
+        expect(await loadSiteUrl()).toBe("https://example.com");
+    });
+
+    it("Given_ASiteUrlEnv_When_ConfigLoaded_Then_TheUrlIsTheEnvValue", async () => {
+        process.env.NEXT_PUBLIC_SITE_URL = "https://portfolio.example.test";
+
+        expect(await loadSiteUrl()).toBe("https://portfolio.example.test");
+    });
+
+    it("Given_ABlankSiteUrlEnv_When_ConfigLoaded_Then_TheUrlFallsBackToTheExampleDomain", async () => {
+        process.env.NEXT_PUBLIC_SITE_URL = "   ";
+
+        expect(await loadSiteUrl()).toBe("https://example.com");
+    });
+});
+

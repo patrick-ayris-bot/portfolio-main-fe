@@ -1,12 +1,21 @@
 import type {StaticImageData} from "next/image";
 import type {IconDefinition} from "@fortawesome/fontawesome-svg-core";
 
+export interface ITestimonial {
+    quote: string;
+    author: string;
+    role: string;
+    company?: string;
+    avatar?: StaticImageData | string;
+}
+
 export interface IUserData {
     profile: IProfile;
     aboutMe: IAboutMe;
     jobs: IJobInfo[];
     projects: IProjectInfo[];
     subprojects: IProjectInfo[];
+    testimonials?: ITestimonial[];
     contactInfo: IContactInfo;
 }
 
@@ -25,11 +34,35 @@ export interface IWorkStatus {
     notOpen: boolean
 }
 
+/** One card in the optional About highlights strip (for example a stat or credential). */
+export interface IAboutHighlight {
+    value: string;
+    label: string;
+}
+
+/** One card in the optional About "What I focus on" row. */
+export interface IAboutFocusArea {
+    title: string;
+    description: string;
+}
+
 export interface IAboutMe {
     elevator: string[];
     languages: string[];
     tools: string[];
     profileImage: StaticImageData | string;
+    /** Overrides `siteConfig.copy.aboutSubtitle` when set. A blank value hides the subtitle. */
+    positioning?: string;
+    /** Optional short statement shown above the bio. */
+    leadLine?: string;
+    /** Optional highlights strip. Leave unset or empty to omit the band. */
+    highlights?: IAboutHighlight[];
+    /** Optional focus cards. Leave unset or empty to omit the band. */
+    focusAreas?: IAboutFocusArea[];
+    /** Optional skill group shown between Languages and Cloud & DevOps. */
+    frameworks?: string[];
+    /** Optional skill group shown between Frameworks and Tools. */
+    cloudDevOps?: string[];
 }
 
 export interface IJobInfo {
@@ -39,15 +72,41 @@ export interface IJobInfo {
     CompanyURL: string;
     Tenure: string;
     BulletPoints: string[];
+    /** Optional company logo for the 32px badge. Falls back to a monogram of the company initials. */
+    logo?: StaticImageData | string;
+    /** Optional explicit duration (for example "2 yrs"). Overrides the duration calculated from `Tenure`. */
+    duration?: string;
+    /** Optional highlighted impact callout. Omitted when unset or blank. */
+    impact?: string;
+    /** Optional role-specific stack tags. Omitted when unset or empty. */
+    stack?: string[];
+}
+
+export interface IProjectCaseStudyLink {
+    label: string;
+    url: string;
+}
+
+export interface IProjectCaseStudy {
+    problem?: string;
+    approach?: string;
+    highlights?: string[];
+    results?: string[];
+    liveUrl?: string;
+    codeUrl?: string;
+    links?: IProjectCaseStudyLink[];
+    screenshots?: IImageData[];
 }
 
 export interface IProjectInfo {
     id: string;
+    slug: string;
     title: string;
     description: string;
     toolList: string[];
     urlList: IUrl[];
     images: IImageData[];
+    caseStudy?: IProjectCaseStudy;
 }
 
 export interface IContactInfo {

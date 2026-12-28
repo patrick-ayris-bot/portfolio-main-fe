@@ -91,9 +91,84 @@ describe("proxy", () => {
 });
 
 describe("proxy and sitemap section paths", () => {
-    it("Given_TheProxyMatcherAndTheSitemapSectionRoutes_When_Compared_Then_TheyListTheSamePaths", () => {
+    it("Given_TheProxyMatcherAndTheSitemapSectionRoutes_When_Compared_Then_TopLevelPathsMatch", () => {
         const sitemapPaths = Object.values(sectionRoutes).map((path) => path.toLowerCase()).sort();
+        const topLevelMatchers = config.matcher
+            .filter((path) => !path.includes(":"))
+            .map((path) => path.toLowerCase())
+            .sort();
 
-        expect([...config.matcher].map((path) => path.toLowerCase()).sort()).toEqual(sitemapPaths);
+        expect(topLevelMatchers).toEqual(sitemapPaths);
+    });
+
+    it("Given_TheProxyMatcher_When_Read_Then_EveryWildcardEntryBelongsToASectionRoute", () => {
+        const sitemapPaths = new Set(Object.values(sectionRoutes).map((path) => path.toLowerCase()));
+        const wildcardBases = config.matcher
+            .filter((path) => path.includes(":"))
+            .map((path) => path.replace(/\/:.*$/, "").toLowerCase());
+
+        expect(wildcardBases.every((base) => sitemapPaths.has(base))).toBe(true);
+    });
+});
+
+describe("proxy project detail routes", () => {
+    afterEach(() => {
+        siteConfig.sections.projects = true;
+    });
+
+    it("Given_AProjectDetailPath_When_LookedUp_Then_TheProjectsSectionIsReturned", () => {
+        expect(getSectionForPath("/Projects/personal-fintech-app")).toBe("projects");
+    });
+
+    it("Given_ALowercaseProjectDetailPath_When_LookedUp_Then_TheProjectsSectionIsReturned", () => {
+        expect(getSectionForPath("/projects/does-not-exist/")).toBe("projects");
+    });
+
+    it("Given_ProjectsSwitchedOff_When_AProjectDetailPathIsRequested_Then_ItIsRewrittenToTheNotFoundRoute", () => {
+        siteConfig.sections.projects = false;
+
+        expect(rewriteTarget("/Projects/personal-fintech-app")).toBe("http://localhost:3000/_not-found");
+    });
+
+    it("Given_ProjectsSwitchedOn_When_AProjectDetailPathIsRequested_Then_TheRequestContinuesToThePage", () => {
+        siteConfig.sections.projects = true;
+
+        expect(rewriteTarget("/Projects/personal-fintech-app")).toBeNull();
+    });
+
+    it("Given_TheProxyMatcher_When_Read_Then_ItIncludesTheProjectDetailWildcard", () => {
+        expect(config.matcher).toContain("/Projects/:path*");
+    });
+});
+
+describe("proxy style guide", () => {
+    afterEach(() => {
+        siteConfig.sections.styleGuide = true;
+    });
+
+    it("Given_TheStyleGuideRoute_When_LookedUp_Then_TheStyleGuideSectionIsReturned", () => {
+        expect(getSectionForPath("/StyleGuide")).toBe("styleGuide");
+    });
+
+    it("Given_StyleGuideSwitchedOff_When_StyleGuideIsRequested_Then_ItIsRewrittenToTheNotFoundRoute", () => {
+        siteConfig.sections.styleGuide = false;
+
+        expect(rewriteTarget("/StyleGuide")).toBe("http://localhost:3000/_not-found");
+    });
+
+    it("Given_StyleGuideSwitchedOff_When_StyleGuideIsRequestedInLowerCase_Then_ItIsRewrittenToTheNotFoundRoute", () => {
+        siteConfig.sections.styleGuide = false;
+
+        expect(rewriteTarget("/styleguide")).toBe("http://localhost:3000/_not-found");
+    });
+
+    it("Given_StyleGuideSwitchedOn_When_StyleGuideIsRequested_Then_TheRequestContinuesToThePage", () => {
+        siteConfig.sections.styleGuide = true;
+
+        expect(rewriteTarget("/StyleGuide")).toBeNull();
+    });
+
+    it("Given_TheProxyMatcher_When_Read_Then_ItIncludesTheStyleGuideRoute", () => {
+        expect(config.matcher).toContain("/StyleGuide");
     });
 });

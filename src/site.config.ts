@@ -2,13 +2,13 @@
  * Site-wide settings a buyer can edit.
  *
  * Which file holds what:
- * - src/site.config.ts (this file): site name, logo, resume file, navigation,
+ * - src/site.config.ts (this file): site name, language, logo, resume file, navigation,
  *   section on/off switches, UI copy and button labels, contact form endpoint,
  *   and the SEO and analytics placeholders.
- * - data/user.ts: the person's content (profile, bio, jobs, projects, contact details).
+ * - data/user.ts: the person's content (profile, bio, jobs, projects, testimonials, contact details).
  * - .env.local: secrets such as NEXT_PUBLIC_CONTACT_FORM_EMAIL_KEY. Never put keys in this file.
  */
-import logoImage from "../public/logo_basic.png";
+import logoImage from "../public/logo_mark.svg";
 import type { ISiteConfig } from "@/app/_models/siteConfig";
 
 export const siteConfig: ISiteConfig = {
@@ -16,7 +16,10 @@ export const siteConfig: ISiteConfig = {
         name: "Portfolio Landing Page",
         // Public address of the deployed site, used for canonical, Open Graph,
         // sitemap and robots URLs. Replace the example with the real domain.
-        url: "https://example.com",
+        // NEXT_PUBLIC_SITE_URL overrides this at build time when set (see README).
+        url: process.env.NEXT_PUBLIC_SITE_URL?.trim() || "https://example.com",
+        // BCP 47 language tag for <html lang="..."> (e.g. "en", "es", "fr-CA").
+        lang: "en",
         logo: {
             image: logoImage,
             alt: "CR Logo",
@@ -37,18 +40,29 @@ export const siteConfig: ISiteConfig = {
     ],
 
     // Set a section to false to hide its nav item, its home-page links, and to
-    // make its route return the not-found page.
+    // make its route return the not-found page. styleGuide has no nav item.
     sections: {
         about: true,
         experience: true,
         projects: true,
-        articles: true,
+        articles: false,
         contact: true,
+        // Demo page at /StyleGuide showing the theme tokens and UI components. Not in the nav.
+        // Set to false before going live to return HTTP 404 for /StyleGuide and drop it from sitemap.xml.
+        styleGuide: true,
+    },
+
+    // Embedded Testimonials section on the home page. Set enabled: false (or leave
+    // testimonials empty in data/user.ts) to omit the section completely.
+    testimonials: {
+        enabled: true,
     },
 
     copy: {
+        skipToMainContent: "Skip to main content",
+        testimonialsHeading: "Testimonials",
         downloadResume: "Download Resume",
-        viewProjects: "View Projects ->",
+        viewProjects: "View Projects →",
         letsTalk: "Let's Talk",
         contactButton: "Contact",
         contactFormNotConfigured: "The contact form isn't set up yet. Email me at {email}.",
@@ -73,10 +87,31 @@ export const siteConfig: ISiteConfig = {
         },
         languages: "Languages",
         tools: "Tools",
+        aboutSubtitle: "Full-stack engineer focused on reliable web apps",
+        skillsHeading: "Skills",
+        frameworks: "Frameworks",
+        cloudDevOps: "Cloud & DevOps",
+        focusHeading: "What I focus on",
+        seeExperience: "See experience",
+        // experienceSummary: "6 roles · 2006–present · software, project management, military leadership",
+        previousRole: "Previous role",
+        nextRole: "Next role",
+        impact: "Impact",
         availability: {
             openFullTime: "Open to full time work.",
             openContract: "Open to contract work.",
             closed: "Not available for work.",
+        },
+        notFound: {
+            heading: "404",
+            message: "This page doesn't exist or has moved.",
+            backToHome: "Back to home",
+        },
+        errorPage: {
+            heading: "Something went wrong.",
+            message: "Try again, or head back home.",
+            tryAgain: "Try again",
+            backToHome: "Back to home",
         },
     },
 
@@ -88,12 +123,13 @@ export const siteConfig: ISiteConfig = {
     // Search and social metadata. Pages add their own title in front of seo.title.
     seo: {
         title: "Portfolio Landing Page",
-        description: "A portfolio site with pages for an introduction, work experience, projects, articles, and contact.",
+        description: "A portfolio site with pages for an introduction, work experience, projects, and contact.",
         // Optional: path or URL of a custom social preview image. Leave empty to use the generated card.
         ogImage: "",
     },
 
-    // Placeholder for the analytics ticket.
+    // Optional analytics. Off by default (provider: "").
+    // Setup and required CSP directives: docs/analytics.md.
     analytics: {
         provider: "",
         id: "",

@@ -110,7 +110,7 @@ export const buildPageMetadata = (
             siteName: config.site.name,
             title: fullTitle,
             description,
-            url: path,
+            ...(isNotFound ? {} : {url: path}),
             images: [social.openGraph],
         },
         twitter: {
@@ -154,6 +154,11 @@ export const pageSeo = {
         description: "Get in touch by contact form or email.",
         path: "/Contact",
     },
+    styleGuide: {
+        title: "Style Guide",
+        description: "Theme tokens and reusable UI components: colors, typography, buttons, pills, cards, and form inputs.",
+        path: "/StyleGuide",
+    },
     notFound: {
         title: "Page Not Found",
         description: "This page doesn't exist or has moved.",
@@ -161,6 +166,10 @@ export const pageSeo = {
     },
 } satisfies Record<string, IPageSeo>;
 
+
+/** Not-found metadata for unknown URLs and disabled sections: no canonical URL and no og:url. */
+export const buildNotFoundMetadata = (config: ISiteConfig = siteConfig): Metadata =>
+    buildPageMetadata(pageSeo.notFound, config);
 
 /** Home page metadata, with the full "Home | site title" title set explicitly. */
 export const buildHomeMetadata = (config: ISiteConfig = siteConfig): Metadata =>

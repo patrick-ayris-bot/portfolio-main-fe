@@ -1,6 +1,6 @@
 import type { StaticImageData } from "next/image";
 
-export type SectionId = "about" | "experience" | "projects" | "articles" | "contact";
+export type SectionId = "about" | "experience" | "projects" | "articles" | "contact" | "styleGuide";
 
 export type SectionFlags = Record<SectionId, boolean>;
 
@@ -18,6 +18,8 @@ export interface ISiteLogo {
 export interface ISiteInfo {
     name: string;
     url: string;
+    /** BCP 47 language tag for <html lang="..."> (defaults to "en"). */
+    lang?: string;
     logo: ISiteLogo;
 }
 
@@ -51,7 +53,22 @@ export interface IContactFormLabelsCopy {
     submitting: string;
 }
 
+export interface INotFoundCopy {
+    heading: string;
+    message: string;
+    backToHome: string;
+}
+
+export interface IErrorPageCopy {
+    heading: string;
+    message: string;
+    tryAgain: string;
+    backToHome: string;
+}
+
 export interface ISiteCopy {
+    skipToMainContent: string;
+    testimonialsHeading: string;
     downloadResume: string;
     viewProjects: string;
     letsTalk: string;
@@ -63,7 +80,31 @@ export interface ISiteCopy {
     contactFormLabels: IContactFormLabelsCopy;
     languages: string;
     tools: string;
+    /** Subtitle under the About page heading. */
+    aboutSubtitle: string;
+    /** Heading above the grouped skill lists on the About page. */
+    skillsHeading: string;
+    frameworks: string;
+    cloudDevOps: string;
+    /** Heading above the optional About focus cards. */
+    focusHeading: string;
+    /** Label of the About page link to the Experience section (a decorative arrow is added). */
+    seeExperience: string;
+    /** Optional one-line summary under the Experience page heading. Omitted when unset or blank. */
+    experienceSummary?: string;
+    /** Label of the Experience panel button that shows the previous (newer) role. */
+    previousRole: string;
+    /** Label of the Experience panel button that shows the next (older) role. */
+    nextRole: string;
+    /** Uppercase eyebrow above the optional Experience impact callout. */
+    impact: string;
     availability: IAvailabilityCopy;
+    notFound: INotFoundCopy;
+    errorPage: IErrorPageCopy;
+}
+
+export interface ITestimonialsConfig {
+    enabled: boolean;
 }
 
 export interface IContactFormConfig {
@@ -76,9 +117,15 @@ export interface ISeoConfig {
     ogImage: string;
 }
 
+export type AnalyticsProvider = "" | "plausible" | "umami" | "ga4";
+
 export interface IAnalyticsConfig {
-    provider: string;
+    /** "" turns analytics off (the default). */
+    provider: AnalyticsProvider;
+    /** GA4 measurement ID, Plausible domain, or Umami website ID. */
     id: string;
+    /** Optional https:// script URL for self-hosted Plausible or Umami. */
+    scriptUrl?: string;
 }
 
 export interface ISiteConfig {
@@ -86,6 +133,7 @@ export interface ISiteConfig {
     resume: IResumeConfig;
     navigation: ISiteNavItem[];
     sections: SectionFlags;
+    testimonials: ITestimonialsConfig;
     copy: ISiteCopy;
     contactForm: IContactFormConfig;
     seo: ISeoConfig;

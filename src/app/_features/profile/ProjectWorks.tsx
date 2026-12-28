@@ -8,9 +8,16 @@ interface IFeaturedProjectProps {
     userData: IUserData;
 }
 
+const SELECTED_PROJECTS_SUBTITLE = "Selected projects";
+const FINISHED_AND_PIPELINE_SUBTITLE = "Finished and Pipeline projects";
+
+/** "Selected projects" unless pipeline projects exist. The content model has no pipeline list yet. */
+export const getProjectsSubtitle = (pipelineProjects: readonly unknown[] = []): string =>
+    pipelineProjects.length > 0 ? FINISHED_AND_PIPELINE_SUBTITLE : SELECTED_PROJECTS_SUBTITLE;
+
 export const ProjectWorks: React.FC<IFeaturedProjectProps> = ({userData}) => {
     return (
-        <ContentContainer id={"WorkSection"} title={"Projects"} subTitle={"Finished and Pipeline projects"}>
+        <ContentContainer id={"WorkSection"} title={"Projects"} subTitle={getProjectsSubtitle()}>
             <FeaturedProject projectWorks={userData.projects}/>
             <OtherProjects projectWorks={userData.subprojects}/>
         </ContentContainer>
