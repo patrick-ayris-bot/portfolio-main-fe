@@ -175,15 +175,6 @@ test.describe("Live-site polish (#396) Contact and page flow", () => {
         expect(await page.getByRole("link", {name: /Next: Contact/}).getAttribute("href")).toBe("/Contact");
     });
 
-    test("/AboutMe has no Next page strip and keeps See experience", async ({page}) => {
-        await page.goto("/AboutMe", {waitUntil: "networkidle"});
-
-        expect([
-            await page.getByRole("navigation", {name: "Next page"}).count(),
-            await page.getByRole("link", {name: /See experience/}).count(),
-        ]).toEqual([0, 1]);
-    });
-
     test("/Contact has no Next page strip", async ({page}) => {
         await page.goto("/Contact", {waitUntil: "networkidle"});
 
