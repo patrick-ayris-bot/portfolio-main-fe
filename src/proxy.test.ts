@@ -4,7 +4,7 @@
 import {NextRequest} from "next/server";
 import {siteConfig} from "@/site.config";
 import type {SectionId} from "@/app/_models/siteConfig";
-import {config, getSectionForPath, proxy} from "./proxy";
+import {config, getCanonicalRedirectPath, getSectionForPath, proxy} from "./proxy";
 import {sectionRoutes} from "@/app/sitemap";
 
 const request = (path: string) => new NextRequest(new URL(path, "http://localhost:3000"));
@@ -93,9 +93,9 @@ describe("proxy", () => {
 describe("proxy and sitemap section paths", () => {
     it("Given_TheProxyMatcherAndTheSitemapSectionRoutes_When_Compared_Then_TopLevelPathsMatch", () => {
         const sitemapPaths = Object.values(sectionRoutes).map((path) => path.toLowerCase()).sort();
-        const topLevelMatchers = config.matcher
+        const topLevelMatchers = [...new Set(config.matcher
             .filter((path) => !path.includes(":"))
-            .map((path) => path.toLowerCase())
+            .map((path) => path.toLowerCase()))]
             .sort();
 
         expect(topLevelMatchers).toEqual(sitemapPaths);
@@ -156,10 +156,10 @@ describe("proxy style guide", () => {
         expect(rewriteTarget("/StyleGuide")).toBe("http://localhost:3000/_not-found");
     });
 
-    it("Given_StyleGuideSwitchedOff_When_StyleGuideIsRequestedInLowerCase_Then_ItIsRewrittenToTheNotFoundRoute", () => {
+    it("Given_StyleGuideSwitchedOff_When_StyleGuideIsRequestedInLowerCase_Then_ItRedirectsToTheCanonicalRoute", () => {
         siteConfig.sections.styleGuide = false;
 
-        expect(rewriteTarget("/styleguide")).toBe("http://localhost:3000/_not-found");
+        expect(redirectLocation("/styleguide")).toBe("http://localhost:3000/StyleGuide");
     });
 
     it("Given_StyleGuideSwitchedOn_When_StyleGuideIsRequested_Then_TheRequestContinuesToThePage", () => {
@@ -170,5 +170,113 @@ describe("proxy style guide", () => {
 
     it("Given_TheProxyMatcher_When_Read_Then_ItIncludesTheStyleGuideRoute", () => {
         expect(config.matcher).toContain("/StyleGuide");
+    });
+});
+
+const redirectLocation = (path: string): string | null => {
+    const response = proxy(request(path));
+    return response.headers.get("location");
+};
+
+const redirectStatus = (path: string): number => proxy(request(path)).status;
+
+describe("getCanonicalRedirectPath", () => {
+    it.each([
+        ["/aboutme", "/AboutMe"],
+        ["/experience", "/Experience"],
+        ["/projects", "/Projects"],
+        ["/contact", "/Contact"],
+        ["/articles", "/Articles"],
+        ["/styleguide", "/StyleGuide"],
+    ])("Given_TheLowercaseAlias_%s_When_Resolved_Then_TheCanonicalRouteIsReturned", (alias, canonical) => {
+        expect(getCanonicalRedirectPath(alias)).toBe(canonical);
+    });
+
+    it("Given_ALowercaseProjectDetailPath_When_Resolved_Then_TheCanonicalProjectDetailPathIsReturned", () => {
+        expect(getCanonicalRedirectPath("/projects/personal-fintech-app")).toBe("/Projects/personal-fintech-app");
+    });
+
+    it("Given_ALowercaseProjectDetailPathWithAMixedCaseSlug_When_Resolved_Then_TheSlugKeepsItsCase", () => {
+        expect(getCanonicalRedirectPath("/projects/Mixed-Case")).toBe("/Projects/Mixed-Case");
+    });
+
+    it("Given_ALowercaseAliasWithATrailingSlash_When_Resolved_Then_TheCanonicalRouteWithoutTheSlashIsReturned", () => {
+        expect(getCanonicalRedirectPath("/aboutme/")).toBe("/AboutMe");
+    });
+
+    it("Given_ALowercaseProjectDetailPathWithATrailingSlash_When_Resolved_Then_TheCanonicalPathWithoutTheSlashIsReturned", () => {
+        expect(getCanonicalRedirectPath("/projects/personal-fintech-app/")).toBe("/Projects/personal-fintech-app");
+    });
+
+    it.each(["/", "/AboutMe", "/Experience", "/Projects", "/Projects/personal-fintech-app", "/Contact", "/Articles", "/StyleGuide"])(
+        "Given_TheCanonicalRoute_%s_When_Resolved_Then_NoRedirectIsReturned",
+        (canonical) => {
+            expect(getCanonicalRedirectPath(canonical)).toBeUndefined();
+        },
+    );
+
+    it.each(["/ABOUTME", "/Aboutme", "/aboutMe", "/PROJECTS/personal-fintech-app", "/Projects/personal-fintech-app"])(
+        "Given_TheOddCasing_%s_When_Resolved_Then_NoRedirectIsReturned",
+        (oddCasing) => {
+            expect(getCanonicalRedirectPath(oddCasing)).toBeUndefined();
+        },
+    );
+
+    it("Given_ALowercaseProjectPathWithMoreThanOneSegment_When_Resolved_Then_NoRedirectIsReturned", () => {
+        expect(getCanonicalRedirectPath("/projects/personal-fintech-app/extra")).toBeUndefined();
+    });
+
+    it("Given_AnUnknownPath_When_Resolved_Then_NoRedirectIsReturned", () => {
+        expect(getCanonicalRedirectPath("/does-not-exist")).toBeUndefined();
+    });
+});
+
+describe("proxy lowercase redirects", () => {
+    beforeEach(() => {
+        siteConfig.sections.articles = false;
+        siteConfig.sections.projects = true;
+    });
+
+    afterEach(() => {
+        siteConfig.sections.articles = false;
+    });
+
+    it("Given_ALowercaseAlias_When_Requested_Then_TheResponseIsAPermanentRedirect", () => {
+        expect(redirectStatus("/aboutme")).toBe(308);
+    });
+
+    it("Given_ALowercaseAlias_When_Requested_Then_TheLocationIsTheCanonicalRoute", () => {
+        expect(redirectLocation("/projects")).toBe("http://localhost:3000/Projects");
+    });
+
+    it("Given_ALowercaseAliasWithAQueryString_When_Requested_Then_TheQueryStringIsKept", () => {
+        expect(redirectLocation("/contact?utm_source=resume&_rsc=abc")).toBe(
+            "http://localhost:3000/Contact?utm_source=resume&_rsc=abc",
+        );
+    });
+
+    it("Given_ALowercaseProjectDetailPath_When_Requested_Then_TheLocationIsTheCanonicalProjectDetailPath", () => {
+        expect(redirectLocation("/projects/can-of-books")).toBe("http://localhost:3000/Projects/can-of-books");
+    });
+
+    it("Given_ASwitchedOffSectionInLowerCase_When_Requested_Then_ItStillRedirectsToTheCanonicalRouteFirst", () => {
+        expect(redirectLocation("/articles")).toBe("http://localhost:3000/Articles");
+    });
+
+    it.each(["/AboutMe", "/Experience", "/Projects", "/Projects/personal-fintech-app", "/Contact", "/StyleGuide", "/"])(
+        "Given_TheCanonicalRoute_%s_When_Requested_Then_ItIsNotRedirected",
+        (canonical) => {
+            expect(redirectLocation(canonical)).toBeNull();
+        },
+    );
+
+    it.each(["/ABOUTME", "/Aboutme"])("Given_TheOddCasing_%s_When_Requested_Then_ItIsNotRedirected", (oddCasing) => {
+        expect(redirectLocation(oddCasing)).toBeNull();
+    });
+
+    it("Given_TheProxyMatcher_When_Read_Then_EveryLowercaseAliasIsListed", () => {
+        const lowercaseAliases = ["/aboutme", "/experience", "/projects", "/projects/:path*", "/contact", "/articles", "/styleguide"];
+
+        expect(lowercaseAliases.every((alias) => config.matcher.includes(alias))).toBe(true);
     });
 });
