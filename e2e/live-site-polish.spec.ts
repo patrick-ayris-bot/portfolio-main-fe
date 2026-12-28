@@ -89,6 +89,35 @@ test.describe("Live-site polish (#396) lowercase redirects", () => {
         expect(response.status()).toBe(404);
     });
 
+    for (const oddCasing of ["/ABOUTME", "/Aboutme", "/PROJECTS", "/EXPERIENCE"]) {
+        test(`${oddCasing} is not redirected and returns HTTP 404`, async ({request}) => {
+            const response = await request.get(oddCasing, {maxRedirects: 0});
+
+            expect(response.status()).toBe(404);
+        });
+    }
+
+    test("a lowercase alias keeps its query string in the redirect", async ({request}) => {
+        const response = await request.get("/contact?utm_source=resume", {maxRedirects: 0});
+
+        expect(response.headers()["location"]).toMatch(/\/Contact\?utm_source=resume$/);
+    });
+
+    test("a lowercase alias with a trailing slash ends on the canonical route with HTTP 200", async ({request}) => {
+        const response = await request.get("/aboutme/");
+
+        expect([response.status(), new URL(response.url()).pathname]).toEqual([200, "/AboutMe"]);
+    });
+
+    for (const slug of ["stick-figure-adventure", "speed-typing-app", "can-of-books"]) {
+        test(`/projects/${slug} answers with a single permanent redirect to /Projects/${slug}`, async ({request}) => {
+            const response = await request.get(`/projects/${slug}`, {maxRedirects: 0});
+
+            expect([response.status(), new URL(response.headers()["location"], "http://127.0.0.1").pathname])
+                .toEqual([308, `/Projects/${slug}`]);
+        });
+    }
+
     test("the not-found page still has no canonical link", async ({page}) => {
         await page.goto("/does-not-exist", {waitUntil: "networkidle"});
 
@@ -144,15 +173,6 @@ test.describe("Live-site polish (#396) Contact and page flow", () => {
         await page.goto("/Projects", {waitUntil: "networkidle"});
 
         expect(await page.getByRole("link", {name: /Next: Contact/}).getAttribute("href")).toBe("/Contact");
-    });
-
-    test("/AboutMe has no Next page strip and keeps See experience", async ({page}) => {
-        await page.goto("/AboutMe", {waitUntil: "networkidle"});
-
-        expect([
-            await page.getByRole("navigation", {name: "Next page"}).count(),
-            await page.getByRole("link", {name: /See experience/}).count(),
-        ]).toEqual([0, 1]);
     });
 
     test("/Contact has no Next page strip", async ({page}) => {

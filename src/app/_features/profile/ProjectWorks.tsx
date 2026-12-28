@@ -6,6 +6,8 @@ import OtherProjects from "./OtherProjects/OtherProjects";
 
 interface IFeaturedProjectProps {
     userData: IUserData;
+    /** Rendered after the Projects content, inside the same max-width wrapper. */
+    children?: React.ReactNode;
 }
 
 const SELECTED_PROJECTS_SUBTITLE = "Selected projects";
@@ -15,11 +17,12 @@ const FINISHED_AND_PIPELINE_SUBTITLE = "Finished and Pipeline projects";
 export const getProjectsSubtitle = (pipelineProjects: readonly unknown[] = []): string =>
     pipelineProjects.length > 0 ? FINISHED_AND_PIPELINE_SUBTITLE : SELECTED_PROJECTS_SUBTITLE;
 
-export const ProjectWorks: React.FC<IFeaturedProjectProps> = ({userData}) => {
+export const ProjectWorks: React.FC<IFeaturedProjectProps> = ({userData, children}) => {
     return (
         <ContentContainer id={"WorkSection"} title={"Projects"} subTitle={getProjectsSubtitle()}>
             <FeaturedProject projectWorks={userData.projects}/>
             <OtherProjects projectWorks={userData.subprojects}/>
+            {children}
         </ContentContainer>
     );
 };

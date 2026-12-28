@@ -13,6 +13,8 @@ import {user} from "../../../../data/user";
 
 interface IAboutMeProps {
     aboutMe: IAboutMe;
+    /** Rendered after the About content, inside the same max-width wrapper. */
+    children?: React.ReactNode;
 }
 
 /**
@@ -20,7 +22,7 @@ interface IAboutMeProps {
  * portrait + lead/bio, optional highlights, optional focus areas, grouped skills, actions.
  * Optional bands render nothing when their data is missing or empty.
  */
-export const AboutMe: React.FC<IAboutMeProps> = ({aboutMe}) => {
+export const AboutMe: React.FC<IAboutMeProps> = ({aboutMe, children}) => {
     const subTitle = resolveAboutSubtitle(aboutMe.positioning, siteConfig.copy.aboutSubtitle);
 
     return (
@@ -47,6 +49,7 @@ export const AboutMe: React.FC<IAboutMeProps> = ({aboutMe}) => {
                 <AboutSkills aboutMe={aboutMe}/>
                 <AboutActions/>
             </div>
+            {children}
         </ContentContainer>
     );
 };

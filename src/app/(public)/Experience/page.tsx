@@ -4,7 +4,7 @@ import Experience from "@/app/_features/profile/Experience";
 import React from "react";
 import {requireSection} from "@/app/_utilities/siteSections";
 import {buildPageMetadata, pageSeo} from "@/app/_utilities/metadata";
-import NextPageLink from "@/app/_components/common/links/NextPageLink";
+import PageNextLink from "@/app/_components/common/links/PageNextLink";
 
 export const metadata = buildPageMetadata(pageSeo.experience);
 
@@ -13,8 +13,9 @@ const ExperiencePage: React.FC = () => {
 
     return (
         <MainContainer>
-            <Experience jobExperience={user.jobs}/>
-            <NextPageLink section="projects" label="Next: Projects"/>
+            <Experience jobExperience={user.jobs}>
+                <PageNextLink section="projects" label="Next: Projects"/>
+            </Experience>
         </MainContainer>
     );
 };
