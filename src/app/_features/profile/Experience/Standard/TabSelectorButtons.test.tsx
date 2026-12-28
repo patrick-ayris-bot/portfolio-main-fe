@@ -44,7 +44,7 @@ describe("TabSelectorButtons", () => {
             />
         );
 
-        expect(screen.getByRole("tab", {name: "Company A"})).toHaveAttribute("aria-selected", "true");
+        expect(screen.getByRole("tab", {name: /^Company A/})).toHaveAttribute("aria-selected", "true");
     });
 
     it("Given_InactiveTabClicked_When_Clicked_Then_CallsOpenExperienceWithCompanyId", () => {
@@ -57,7 +57,7 @@ describe("TabSelectorButtons", () => {
             />
         );
 
-        fireEvent.click(screen.getByRole("tab", {name: "Company B"}));
+        fireEvent.click(screen.getByRole("tab", {name: /^Company B/}));
 
         expect(openExperience).toHaveBeenCalledWith("2");
     });

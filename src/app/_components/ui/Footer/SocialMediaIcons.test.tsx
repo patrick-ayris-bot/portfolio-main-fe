@@ -13,13 +13,13 @@ describe("SocialMediaIcons", () => {
     it("Given_SocialMediaList_When_Rendered_Then_RendersAccessibleLinkForEachItem", () => {
         render(<SocialMediaIcons socialMedia={socials}/>);
 
-        expect(screen.getByRole("link", {name: "GitHub"})).toHaveAttribute("href", "https://github.com/example");
+        expect(screen.getByRole("link", {name: "GitHub (opens in a new tab)"})).toHaveAttribute("href", "https://github.com/example");
     });
 
     it("Given_SocialMediaList_When_Rendered_Then_RendersSecondSocialLink", () => {
         render(<SocialMediaIcons socialMedia={socials}/>);
 
-        expect(screen.getByRole("link", {name: "LinkedIn"})).toHaveAttribute("href", "https://linkedin.com/in/example");
+        expect(screen.getByRole("link", {name: "LinkedIn (opens in a new tab)"})).toHaveAttribute("href", "https://linkedin.com/in/example");
     });
 
     it("Given_EmptySocialMediaList_When_Rendered_Then_RendersNoLinks", () => {
@@ -28,3 +28,18 @@ describe("SocialMediaIcons", () => {
         expect(screen.queryAllByRole("link")).toHaveLength(0);
     });
 });
+
+describe("SocialMediaIcons outbound links", () => {
+    it("Given_ASocialIcon_When_Rendered_Then_TheLinkOpensInANewTab", () => {
+        render(<SocialMediaIcons socialMedia={socials}/>);
+
+        expect(screen.getByRole("link", {name: "GitHub (opens in a new tab)"})).toHaveAttribute("target", "_blank");
+    });
+
+    it("Given_ASocialIcon_When_Rendered_Then_TheLinkUsesNoopenerNoreferrer", () => {
+        render(<SocialMediaIcons socialMedia={socials}/>);
+
+        expect(screen.getByRole("link", {name: "GitHub (opens in a new tab)"})).toHaveAttribute("rel", "noopener noreferrer");
+    });
+});
+

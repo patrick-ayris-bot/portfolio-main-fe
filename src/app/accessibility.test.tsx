@@ -34,6 +34,7 @@ const githubLink = (name: string, url = "https://github.com/example/repo"): IUrl
 
 const project = (title: string, urlList: IUrl[]): IProjectInfo => ({
     id: title,
+    slug: title.toLowerCase().replace(/\s+/g, "-"),
     title,
     description: "Description",
     toolList: [],
@@ -70,13 +71,13 @@ describe("Accessible names", () => {
         ];
         render(<SocialMediaIcons socialMedia={socials}/>);
 
-        expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual(["GitHub", "LinkedIn"]);
+        expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual(["GitHub (opens in a new tab)", "LinkedIn (opens in a new tab)"]);
     });
 
     it("Given_ASocialLinkWithABlankName_When_TheFooterIconsAreRendered_Then_TheIconLinkStillHasAName", () => {
         render(<SocialMediaIcons socialMedia={[{id: "1", name: "  ", url: "https://example.com", icon: faGithub}]}/>);
 
-        expect(screen.getByRole("link", {name: "Social media profile"})).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Social media profile (opens in a new tab)"})).toBeInTheDocument();
     });
 
     it("Given_AProjectWithOneSourceLink_When_TheFeaturedLinksAreRendered_Then_TheLinkNamesTheProjectSource", () => {
@@ -88,13 +89,13 @@ describe("Accessible names", () => {
     it("Given_AProjectWithTwoSourceLinks_When_TheTileLinksAreRendered_Then_TheSecondLinkIsNumbered", () => {
         render(<ProjectTileInfo project={project("Can of Books", [githubLink("github1"), githubLink("github2")])}/>);
 
-        expect(screen.getByRole("link", {name: "View Can of Books source code on GitHub (2)"})).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Code: View Can of Books source code on GitHub (2) (opens in a new tab)"})).toBeInTheDocument();
     });
 
     it("Given_AProjectWithALiveDemoLink_When_TheTileLinksAreRendered_Then_TheLinkNamesTheLiveDemo", () => {
         render(<ProjectTileInfo project={project("Demo App", [{name: "live", url: "https://demo.example.com", icon: faGithub}])}/>);
 
-        expect(screen.getByRole("link", {name: "Open Demo App live demo"})).toBeInTheDocument();
+        expect(screen.getByRole("link", {name: "Live: Open Demo App live demo (opens in a new tab)"})).toBeInTheDocument();
     });
 
     it("Given_TheAboutMeSection_When_Rendered_Then_ThePortraitHasDescriptiveAltText", () => {
@@ -119,6 +120,15 @@ describe("Main landmark", () => {
 });
 
 describe("Headings per page", () => {
+    // Articles is switched off for v1; switch it on here so the page itself can still be checked.
+    beforeEach(() => {
+        siteConfig.sections.articles = true;
+    });
+
+    afterEach(() => {
+        siteConfig.sections.articles = false;
+    });
+
     const pages: [string, React.ReactElement][] = [
         ["Home", <Home key="home"/>],
         ["AboutMe", <AboutMePage key="about"/>],

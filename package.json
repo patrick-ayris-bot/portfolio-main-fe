@@ -1,10 +1,11 @@
 {
   "name": "pro-portfolio",
-  "version": "3.0.1",
+  "version": "1.0.0",
   "engines": {
     "node": "24.x"
   },
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -13,7 +14,8 @@
     "type-check": "next typegen && tsc --noEmit",
     "test": "jest",
     "test:coverage": "jest --coverage",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
@@ -28,6 +30,8 @@
     "yup": "^1.7.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
@@ -46,5 +50,8 @@
     "tailwindcss": "^4.3.5",
     "ts-jest": "^29.4.15",
     "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "parse5": "^8.1.1"
   }
 }
