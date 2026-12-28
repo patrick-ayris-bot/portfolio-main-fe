@@ -39,24 +39,10 @@ describe("AboutActions", () => {
         expect(container.querySelectorAll("[data-variant='primary']")).toHaveLength(1);
     });
 
-    it("Given_DefaultConfig_When_Rendered_Then_ExperienceLinkPointsToExperience", () => {
+    it("Given_DefaultConfig_When_Rendered_Then_TheSeeExperienceLinkIsNotInTheActionRow", () => {
         render(<AboutActions/>);
 
-        expect(screen.getByRole("link", {name: "See experience"})).toHaveAttribute("href", "/Experience");
-    });
-
-    it("Given_DefaultConfig_When_Rendered_Then_ExperienceArrowIsHiddenFromAssistiveTech", () => {
-        render(<AboutActions/>);
-
-        expect(screen.getByRole("link", {name: "See experience"}).querySelector("[aria-hidden='true']")).toHaveTextContent("→");
-    });
-
-    it("Given_DefaultConfig_When_Rendered_Then_ExperienceLinkHasMutedUnderlineStyle", () => {
-        render(<AboutActions/>);
-
-        expect(screen.getByRole("link", {name: "See experience"})).toHaveClass(
-            "text-sm", "font-medium", "text-muted", "underline", "underline-offset-4", "min-h-[44px]", "sm:ml-auto",
-        );
+        expect(screen.queryByRole("link", {name: /See experience/})).not.toBeInTheDocument();
     });
 
     it("Given_DefaultConfig_When_Rendered_Then_RowStacksUntilSmallScreensAndHasTopDivider", () => {
@@ -67,13 +53,12 @@ describe("AboutActions", () => {
         );
     });
 
-    it("Given_DefaultConfig_When_Rendered_Then_ActionsFollowResumeContactExperienceOrder", () => {
+    it("Given_DefaultConfig_When_Rendered_Then_ActionsFollowResumeContactOrder", () => {
         render(<AboutActions/>);
 
         expect(screen.getAllByRole("link").map((link) => link.textContent?.trim())).toEqual([
             "Download Resume",
             "Contact",
-            "See experience →",
         ]);
     });
 
@@ -85,17 +70,8 @@ describe("AboutActions", () => {
         expect(screen.queryByText("Contact")).not.toBeInTheDocument();
     });
 
-    it("Given_ExperienceDisabled_When_Rendered_Then_ExperienceLinkIsOmitted", () => {
-        siteConfig.sections.experience = false;
-
-        render(<AboutActions/>);
-
-        expect(screen.queryByRole("link", {name: "See experience"})).not.toBeInTheDocument();
-    });
-
-    it("Given_ContactAndExperienceDisabled_When_Rendered_Then_ResumeLinkRemains", () => {
+    it("Given_ContactDisabled_When_Rendered_Then_OnlyTheResumeLinkRemains", () => {
         siteConfig.sections.contact = false;
-        siteConfig.sections.experience = false;
 
         render(<AboutActions/>);
 

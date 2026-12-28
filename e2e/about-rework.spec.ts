@@ -71,7 +71,7 @@ test.describe("About page rework (#393)", () => {
         await page.goto("/AboutMe", {waitUntil: "networkidle"});
         const focusable = page.locator("#AboutMeSection a[href], #AboutMeSection button, #AboutMeSection [tabindex]:not([tabindex='-1'])");
         const labels = await focusable.evaluateAll((els) => els.map((el) => el.textContent?.trim()));
-        expect(labels).toEqual(["Download Resume", "Contact", "See experience →"]);
+        expect(labels).toEqual(["Download Resume", "Contact", "Next: Experience →"]);
     });
 
     test("loads without console or hydration errors", async ({page}) => {

@@ -15,7 +15,10 @@ export const ContentContainer: React.FC<IProfileSectionProps> = ({
     children,
 }) => {
     const styles = {
-        container: "w-full max-w-5xl mx-auto py-8 sm:py-12 flex flex-col",
+        // When a PageNextLink ends the section, drop the bottom padding so the link's own mb-10 sets the gap above the footer line.
+        container:
+            "w-full max-w-5xl mx-auto pt-8 pb-8 sm:pt-12 sm:pb-12 flex flex-col " +
+            "has-[[data-page-next-link]]:pb-0 sm:has-[[data-page-next-link]]:pb-0",
     };
 
     return (

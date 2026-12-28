@@ -4,6 +4,7 @@ import MainContainer from "@/app/_components/common/MainContainer";
 import React from "react";
 import {requireSection} from "@/app/_utilities/siteSections";
 import {buildPageMetadata, pageSeo} from "@/app/_utilities/metadata";
+import PageNextLink from "@/app/_components/common/links/PageNextLink";
 
 export const metadata = buildPageMetadata(pageSeo.about);
 
@@ -12,7 +13,9 @@ const AboutMePage: React.FC = () => {
 
     return (
         <MainContainer>
-            <AboutMe aboutMe={user.aboutMe}/>
+            <AboutMe aboutMe={user.aboutMe}>
+                <PageNextLink section="experience" label="Next: Experience"/>
+            </AboutMe>
         </MainContainer>
     );
 };
