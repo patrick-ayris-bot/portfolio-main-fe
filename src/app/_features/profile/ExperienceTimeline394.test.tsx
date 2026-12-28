@@ -406,7 +406,7 @@ describe("Experience role detail panel", () => {
     it("Given_TheRolePanel_When_Rendered_Then_ItKeepsAStableMinimumHeightOnDesktop", () => {
         render(<TabSelector jobExperience={jobs}/>);
 
-        expect(screen.getByRole("tabpanel")).toHaveClass("md:min-h-[340px]");
+        expect(screen.getByRole("tabpanel")).toHaveClass("md:min-h-[440px]");
     });
 
     it("Given_TheExperiencePage_When_Rendered_Then_ThereIsOneH1FollowedByTheRoleH2", () => {

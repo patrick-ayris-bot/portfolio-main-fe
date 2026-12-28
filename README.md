@@ -57,6 +57,8 @@ See [docs/contact-form.md](docs/contact-form.md) for the contact form provider, 
 
 The committed `.env.development` and `.env.production` files also define this variable. `.env.local` overrides them on your machine.
 
+Optionally set `NEXT_PUBLIC_SITE_URL` to override `site.url` from `src/site.config.ts` at build time (for example on a preview deployment). When it is unset or blank, the value in `src/site.config.ts` is used.
+
 ## Site settings
 
 Site-wide settings live in `src/site.config.ts`. The person's content (profile, bio, jobs, projects and contact details) stays in `data/user.ts`.
@@ -64,7 +66,7 @@ Site-wide settings live in `src/site.config.ts`. The person's content (profile, 
 | Setting | What it controls |
 |---|---|
 | `site.name` | The site name. Also used as the site title when `seo.title` is empty, and on the social preview image. |
-| `site.url` | The public address of the deployed site (for example `https://example.com`). Used for canonical, Open Graph and Twitter URLs, `sitemap.xml` and `robots.txt`. If it is empty or invalid, `http://localhost:3000` is used instead. |
+| `site.url` | The public address of the deployed site (for example `https://example.com`). Overridden by `NEXT_PUBLIC_SITE_URL` when that is set. Used for canonical, Open Graph and Twitter URLs, `sitemap.xml` and `robots.txt`. If it is empty or invalid, `http://localhost:3000` is used instead. |
 | `site.logo` | The logo image and its alt text. |
 | `resume` | The resume file path and the name used when it is downloaded. |
 | `navigation` | The nav links: label, path and the section each link belongs to. |
@@ -75,6 +77,10 @@ Site-wide settings live in `src/site.config.ts`. The person's content (profile, 
 | `analytics` | Analytics provider and ID. Placeholders for now. |
 
 Never put keys or other secrets in `src/site.config.ts`.
+
+## Lowercase URLs
+
+`next.config.js` redirects the lowercase paths `/aboutme`, `/experience`, `/projects`, `/projects/:slug`, `/contact`, `/articles` and `/styleguide` to the canonical PascalCase routes with a permanent HTTP 308 redirect. Because Next.js matches redirect sources case-insensitively by default, `experimental.caseSensitiveRoutes` is turned on so the canonical routes are not redirected to themselves. Paths in any other casing (for example `/ABOUTME`) return the not-found page.
 
 ## SEO and metadata
 
@@ -89,6 +95,7 @@ Never put keys or other secrets in `src/site.config.ts`.
 - About page (optional): `aboutMe.positioning`, `aboutMe.leadLine`, `aboutMe.highlights` (value/label cards), `aboutMe.focusAreas` (title/description cards), `aboutMe.frameworks` and `aboutMe.cloudDevOps` (extra skill groups). Any of these left out or empty is omitted from the page, with no empty frame. The subtitle under "About" comes from `aboutMe.positioning` when set, otherwise from `copy.aboutSubtitle` in `src/site.config.ts`.
 - Experience page (optional): each job in `data/user.ts` can set `logo` (a 32px company badge; otherwise a monogram of the company initials is shown), `duration` (overrides the duration calculated from `Tenure`), `impact` (a highlighted callout) and `stack` (role-specific tags). Durations are calculated for clean closed ranges such as `August 2022 - November 2024` and for `Present` roles at build time; inconsistent ranges such as `February - August 2022` show the dates only. `copy.experienceSummary` in `src/site.config.ts` adds an optional one-line summary under the "Experience" heading, and `copy.previousRole`, `copy.nextRole` and `copy.impact` set the panel labels. Any optional field left out or empty is omitted.
 - Project screenshots: use 16:10 images (the carousel frame is `aspect-[16/10]`) and give each slide unique, descriptive alt text. Screenshots are optional; a project with no images shows a clean fallback instead of a broken image.
+- Home hero (optional): `heroAside` in `src/app/_features/profile/Headline/heroAside.ts` can show an "At a glance" card (`kind: "glance"` with label/value rows) or a 4:5 portrait (`kind: "portrait"`) in the right half of the desktop hero. It is unset by default, which keeps the hero a single full-width column.
 - `public/`: images used by the content, the logo (`logo_mark.svg`) and the resume (`Resume.pdf`). Replace a file with one of the same name, or change the import in `data/user.ts` or the path in `src/site.config.ts`.
 
 ## Theme customization

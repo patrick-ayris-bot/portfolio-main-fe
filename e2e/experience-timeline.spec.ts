@@ -16,6 +16,18 @@ const tabs = (page: Page) => page.getByRole("tab");
 const selectedIndex = async (page: Page) =>
     (await tabs(page).evaluateAll((els) => els.map((el) => el.getAttribute("aria-selected")))).indexOf("true");
 
+/** Waits until color transitions started by selecting a role have finished, so axe reads settled colors. */
+const waitForColorTransitions = async (page: Page) => {
+    await page.evaluate(async () => {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+        await Promise.all(
+            document.getAnimations()
+                .filter((animation) => animation.playState === "running")
+                .map((animation) => animation.finished.catch(() => undefined)),
+        );
+    });
+};
+
 const collectErrors = (page: Page) => {
     const errors: string[] = [];
     page.on("console", (msg) => {
@@ -52,6 +64,7 @@ test.describe("Experience timeline rail (#394)", () => {
                     await page.emulateMedia({colorScheme: scheme});
                     await page.goto("/Experience", {waitUntil: "networkidle"});
                     await tabs(page).last().click();
+                    await waitForColorTransitions(page);
                     const results = await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze();
                     expect(results.violations).toEqual([]);
                 });

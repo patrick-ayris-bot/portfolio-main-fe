@@ -33,7 +33,7 @@ export const TabSelectorBody: React.FC<ITabSelectorBodyProps> = ({
             id={panelElementId(idPrefix, displayedCompany.id)}
             aria-labelledby={tabElementId(idPrefix, displayedCompany.id)}
             tabIndex={0}
-            className="flex-1 min-w-0 text-primary md:border-l md:border-border/25 md:pl-6 md:min-h-[340px] flex flex-col justify-between"
+            className="flex-1 min-w-0 text-primary md:border-l md:border-border/25 md:pl-6 md:min-h-[440px] flex flex-col justify-between"
         >
             <div>
                 <TabSelectorBodyHeader displayedCompany={displayedCompany} duration={duration}/>

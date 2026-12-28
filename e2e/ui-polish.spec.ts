@@ -88,6 +88,14 @@ test.describe("UI polish (#390) at 320px", () => {
         const response = await request.get(src!);
         expect(response.status()).toBe(200);
     });
+
+    test("Logo mark is served with an SVG content type", async ({page, request}) => {
+        await page.goto("/", {waitUntil: "networkidle"});
+        const src = await page.locator("nav#leftNavBar img").first().getAttribute("src");
+        expect(src).toBeTruthy();
+        const response = await request.get(src!);
+        expect(response.headers()["content-type"]).toMatch(/^image\/svg\+xml/);
+    });
 });
 
 test.describe("UI polish (#390) accessibility at 320px", () => {
@@ -114,7 +122,7 @@ test.describe("UI polish (#390) accessibility at 320px", () => {
     }
 });
 
-test("Projects page keeps a single h1 and the featured title is an h2", async ({page}) => {
+test("Projects page keeps a single h1", async ({page}) => {
     await page.goto("/Projects", {waitUntil: "networkidle"});
     await expect(page.locator("h1")).toHaveCount(1);
 });

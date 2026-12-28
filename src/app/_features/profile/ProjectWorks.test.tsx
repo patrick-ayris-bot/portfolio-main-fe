@@ -55,3 +55,18 @@ describe("ProjectWorks", () => {
             .toHaveAttribute("href", "/Projects/side-utility");
     });
 });
+
+describe("ProjectWorks subtitle", () => {
+    it("Given_NoPipelineProjects_When_Rendered_Then_TheSubtitleIsSelectedProjects", () => {
+        render(<ProjectWorks userData={mockUserData}/>);
+
+        expect(screen.getByText("Selected projects")).toBeInTheDocument();
+    });
+
+    it("Given_NoPipelineProjects_When_Rendered_Then_ThePipelineSubtitleIsNotShown", () => {
+        render(<ProjectWorks userData={mockUserData}/>);
+
+        expect(screen.queryByText("Finished and Pipeline projects")).not.toBeInTheDocument();
+    });
+});
+
