@@ -1,5 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
 import {expect, Page, test} from "@playwright/test";
+import {allProjects, findProject, projectPath, user} from "./content";
+
+// Projects picked by their content, so the checks follow the configured projects (#412).
+const projectWithCaseStudy = user.subprojects.find((project) => Boolean(project.caseStudy)) ?? user.subprojects[0];
+const projectWithLinks = user.subprojects.find((project) => project.urlList.length > 0) ?? user.subprojects[0];
+const projectWithImages = findProject((project) => project.images.length > 0);
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 const SCHEMES = ["light", "dark"] as const;
@@ -88,14 +94,14 @@ test.describe("Projects carousel and Details dialog (#395)", () => {
 
     test("A project card shows its Read case study link beside Details", async ({page}) => {
         await page.goto("/Projects", {waitUntil: "networkidle"});
-        const card = page.locator("article").filter({has: page.getByRole("button", {name: "Details + for Stick Figure Adventure"})});
+        const card = page.locator("article").filter({has: page.getByRole("button", {name: "Details + for " + projectWithCaseStudy.title})});
 
-        await expect(card.getByRole("link", {name: "Read case study for Stick Figure Adventure"})).toBeVisible();
+        await expect(card.getByRole("link", {name: "Read case study for " + projectWithCaseStudy.title})).toBeVisible();
     });
 
     test("A project card shows labeled external link text", async ({page}) => {
         await page.goto("/Projects", {waitUntil: "networkidle"});
-        const card = page.locator("article").filter({has: page.getByRole("button", {name: "Details + for Speed Typing App"})});
+        const card = page.locator("article").filter({has: page.getByRole("button", {name: "Details + for " + projectWithLinks.title})});
 
         await expect(card.getByText("Frontend", {exact: true})).toBeVisible();
     });
@@ -188,14 +194,14 @@ test.describe("Projects carousel and Details dialog (#395)", () => {
     });
 
     test("The case-study hero uses the shared carousel region", async ({page}) => {
-        await page.goto("/Projects/personal-fintech-app", {waitUntil: "networkidle"});
+        await page.goto(projectPath(projectWithImages.slug), {waitUntil: "networkidle"});
 
-        await expect(page.getByRole("region", {name: "Personal Fintech App images"})).toHaveAttribute("aria-roledescription", "carousel");
+        await expect(page.getByRole("region", {name: projectWithImages.title + " images"})).toHaveAttribute("aria-roledescription", "carousel");
     });
 
     test("The case-study page passes axe in dark mode", async ({page}) => {
         await page.emulateMedia({colorScheme: "dark"});
-        await page.goto("/Projects/speed-typing-app", {waitUntil: "networkidle"});
+        await page.goto(projectPath(allProjects[0].slug), {waitUntil: "networkidle"});
         const results = await new AxeBuilder({page}).withTags(WCAG_TAGS).analyze();
 
         expect(results.violations).toEqual([]);
