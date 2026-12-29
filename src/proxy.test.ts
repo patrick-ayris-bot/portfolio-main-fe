@@ -344,3 +344,31 @@ describe("proxy trailing slash redirects", () => {
         expect(redirectLocation("/Articles/")).toBe("http://localhost:3000/Articles");
     });
 });
+
+/**
+ * Repeated trailing slashes (#405). The proxy already collapses them in one 308 when it receives the
+ * path, but Next.js (resolve-routes) and Vercel's CDN redirect any path containing "//" with a 308 to
+ * the collapsed path before the proxy runs, so over HTTP "/AboutMe//" still takes two hops.
+ */
+describe("proxy repeated trailing slash redirects", () => {
+    it.each([
+        ["/AboutMe//", "/AboutMe"],
+        ["/aboutme//", "/AboutMe"],
+        ["/AboutMe///", "/AboutMe"],
+        ["/aboutme///", "/AboutMe"],
+        ["/projects//", "/Projects"],
+        ["/Projects/personal-fintech-app//", "/Projects/personal-fintech-app"],
+        ["/ABOUTME//", "/ABOUTME"],
+        ["/does-not-exist//", "/does-not-exist"],
+    ])("Given_TheRepeatedTrailingSlashPath_%s_When_Requested_Then_TheLocationIs_%s", (path, expected) => {
+        expect(redirectLocation(path)).toBe("http://localhost:3000" + expected);
+    });
+
+    it("Given_ARepeatedTrailingSlashPath_When_Requested_Then_TheResponseIsAPermanentRedirect", () => {
+        expect(redirectStatus("/AboutMe//")).toBe(308);
+    });
+
+    it("Given_ALowercaseAliasWithRepeatedTrailingSlashesAndAQueryString_When_Requested_Then_TheQueryStringIsKept", () => {
+        expect(redirectLocation("/aboutme//?utm_source=resume")).toBe("http://localhost:3000/AboutMe?utm_source=resume");
+    });
+});

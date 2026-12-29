@@ -82,6 +82,8 @@ Never put keys or other secrets in `src/site.config.ts`.
 
 The proxy in `src/proxy.ts` redirects the lowercase paths `/aboutme`, `/experience`, `/projects`, `/projects/:slug`, `/contact`, `/articles` and `/styleguide` to the canonical PascalCase routes with a permanent HTTP 308 redirect, keeping the query string. `next.config.js` sets `skipTrailingSlashRedirect: true`, so the proxy also handles trailing slashes: a lowercase alias with a trailing slash (for example `/aboutme/`) goes straight to `/AboutMe` in one 308, and any other path with a trailing slash (for example `/AboutMe/`) drops the slash in one 308. The proxy compares the path exactly, so the canonical routes are never redirected. These redirects are not configured in `next.config.js`, because Vercel's edge matches `next.config.js` redirect sources case-insensitively and would send each canonical route to itself in a loop. Paths in any other casing (for example `/ABOUTME`) return the not-found page.
 
+Paths with repeated slashes (for example `/AboutMe//` or `/aboutme//`) are redirected by Next.js itself, and by Vercel's CDN, with a 308 to the path with single slashes before the proxy runs. A trailing `//` therefore becomes a single trailing slash first (`/AboutMe//` to `/AboutMe/`), and the proxy then removes that slash (`/AboutMe`), so these paths take two hops. The proxy would collapse them in one 308 if it received them, but no app-level setting lets it run first (#405).
+
 ## SEO and metadata
 
 - The root layout exports site-wide metadata built by `src/app/_utilities/metadata.ts` from `site.name`, `site.url` and `seo` in `src/site.config.ts`.
