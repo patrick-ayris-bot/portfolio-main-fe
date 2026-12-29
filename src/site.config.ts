@@ -9,11 +9,11 @@
  * - public/persona/: persona images, the logo and the resume.
  * - .env.local: secrets such as NEXT_PUBLIC_CONTACT_FORM_EMAIL_KEY. Never put keys in this file.
  */
-import type { ISiteConfig } from "@/app/_models/siteConfig";
+import type {ISiteConfig} from "@/app/_models/siteConfig";
 
 export const siteConfig: ISiteConfig = {
     site: {
-        name: "Portfolio Landing Page",
+        name: "Chris Reichert",
         // Public address of the deployed site, used for canonical, Open Graph,
         // sitemap and robots URLs. Replace the example with the real domain.
         // NEXT_PUBLIC_SITE_URL overrides this at build time when set (see README).

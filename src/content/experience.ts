@@ -42,7 +42,7 @@ export const jobs: IJobInfo[] = [
     {
         id: "exp-2",
         CompanyName: "CodeFellows",
-        Position: "Full Stack developer",
+        Position: "Full Stack Developer",
         CompanyURL: "https://www.codefellows.com",
         Tenure: "July 2021 - February 2022",
         BulletPoints: [

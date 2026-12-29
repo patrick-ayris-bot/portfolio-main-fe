@@ -9,4 +9,8 @@ export const personaAssets = {
     stickFigure: "/persona/stick2.png",
     speedTyping: "/persona/speed.png",
     books: "/persona/books.png",
+    githubPullRequest: "/persona/github-pullRequest.png",
+    githubSprintBoard: "/persona/github-sprintBoard.png",
+    workflowAiAgent: "/persona/workflow-ai-agent.jpg",
+    pipelineAiAgent: "/persona/pipeline-ai-agent.jpg",
 } as const;

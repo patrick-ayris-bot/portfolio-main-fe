@@ -5,14 +5,67 @@ import {personaAssets} from "./assets";
 /** Featured projects, shown first on the Projects page and on the home page. */
 export const projects: IProjectInfo[] = [
     {
+        id: "feat-agent-workflow",
+        slug: "multi-agent-software-development-workflow",
+        title: "Multi-Agent Software Development Workflow",
+        description:
+            "A practical multi-agent system (Research → Draft → Review) used to extend full-stack applications after the initial architecture and core features were built manually. Agents assist with research, implementation drafting, and consistency review while architecture, quality gates, and final decisions remain under human control.",
+        toolList: ["Multi-Agent Orchestration", "TypeScript", "Next.js", "C# / .NET", "Prompt Engineering", "Human-in-the-Loop Review"],
+        urlList: [
+            {
+                name: "github",
+                url: "https://github.com/reichertc2", // update with specific repo if available
+                icon: faGithub,
+            },
+        ],
+        images: [
+            {
+                image: personaAssets.workflowAiAgent,
+                alt: "AI Agent workflow diagram",
+            },
+            {
+                image: personaAssets.pipelineAiAgent,
+                alt: "AI Agent pipeline diagram",
+            },
+            {
+                image: personaAssets.githubSprintBoard,
+                alt: "AI Agent sprint board",
+            },
+            {
+                image: personaAssets.githubPullRequest,
+                alt: "AI Agent Github Pull Request",
+            },
+        ],
+        caseStudy: {
+            problem:
+                "After designing and building the initial architecture and core features of a full-stack application, extending functionality still required repeated research, scaffolding, and review cycles that slowed delivery when working solo.",
+            approach:
+                "I designed and implemented the initial system myself, then extended the development process with a multi-agent workflow. Specialized agents handle research and context gathering, draft implementations that follow existing patterns, and review output for consistency and correctness. Human oversight remains on architecture decisions, acceptance criteria, and final code integration.",
+            highlights: [
+                "Established clear agent roles (Research, Draft, Review) with structured handoffs that preserve architectural constraints and coding standards.",
+                "Kept the initial architecture, data models, and core patterns under manual control while using agents to accelerate feature extension and reduce repetitive scaffolding.",
+                "Implemented review loops and human-in-the-loop checkpoints so generated code is validated against the existing codebase before integration.",
+                "Applied the same workflow across multiple applications, demonstrating consistent process rather than one-off generation.",
+            ],
+            results: [
+                "Successfully extended the initial manually built system into additional features and applications while maintaining code quality and architectural consistency.",
+                "Reduced time spent on repetitive research and boilerplate during feature development.",
+                "Created a controllable, repeatable multi-agent development process that supports solo full-stack delivery without sacrificing review standards.",
+            ],
+        },
+    },
+];
+
+/** Other projects, shown after the featured projects. */
+export const subprojects: IProjectInfo[] = [
+    {
         id: "feat-1",
         slug: "personal-fintech-app",
         title: "Personal Fintech App",
         description:
             "A personal full-stack application that helps users determine portfolio allocations by turning financial goals and risk preferences into clear, actionable recommendations. Built with Flask, React TypeScript, and Tailwind to practice clean API design, state management, and a focused user workflow.",
         toolList: ["Flask", "React TS", "Tailwind"],
-        urlList: [
-        ],
+        urlList: [],
         images: [
             {
                 image: personaAssets.fintech,
@@ -35,10 +88,6 @@ export const projects: IProjectInfo[] = [
             ],
         },
     },
-];
-
-/** Other projects, shown after the featured projects. */
-export const subprojects: IProjectInfo[] = [
     {
         id: "sub-0",
         slug: "stick-figure-adventure",
@@ -46,8 +95,7 @@ export const subprojects: IProjectInfo[] = [
         description:
             "Full-stack retro text-based adventure game built with Django, React, and Tailwind. Pair- and mob-programmed with three teammates; containerized with Docker and deployed to Vercel. Focused on clean game state, API design, and collaborative delivery.",
         toolList: ["Django", "Next.js", "Tailwind", "VS Code"],
-        urlList: [
-        ],
+        urlList: [],
         images: [
             {
                 image: personaAssets.stickFigure,
