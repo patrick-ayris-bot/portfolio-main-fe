@@ -4,7 +4,10 @@
 import {NextRequest} from "next/server";
 import {siteConfig} from "@/site.config";
 import type {SectionId} from "@/app/_models/siteConfig";
-import {config, getCanonicalRedirectPath, getSectionForPath, proxy} from "./proxy";
+import {config, getCanonicalRedirectPath, getSectionForPath, getTrailingSlashRedirectPath, proxy} from "./proxy";
+
+/** True when the single catch-all proxy matcher pattern matches the path. */
+const matcherCovers = (path: string): boolean => new RegExp("^" + config.matcher[0] + "$").test(path);
 import {sectionRoutes} from "@/app/sitemap";
 
 const request = (path: string) => new NextRequest(new URL(path, "http://localhost:3000"));
@@ -91,23 +94,18 @@ describe("proxy", () => {
 });
 
 describe("proxy and sitemap section paths", () => {
-    it("Given_TheProxyMatcherAndTheSitemapSectionRoutes_When_Compared_Then_TopLevelPathsMatch", () => {
-        const sitemapPaths = Object.values(sectionRoutes).map((path) => path.toLowerCase()).sort();
-        const topLevelMatchers = [...new Set(config.matcher
-            .filter((path) => !path.includes(":"))
-            .map((path) => path.toLowerCase()))]
-            .sort();
+    it("Given_TheProxyMatcher_When_SectionRoutesAreChecked_Then_EverySectionRouteAndItsTrailingSlashVariantIsCovered", () => {
+        const sectionPaths = Object.values(sectionRoutes).flatMap((path) => [path, path.toLowerCase(), path + "/"]);
 
-        expect(topLevelMatchers).toEqual(sitemapPaths);
+        expect(sectionPaths.every(matcherCovers)).toBe(true);
     });
 
-    it("Given_TheProxyMatcher_When_Read_Then_EveryWildcardEntryBelongsToASectionRoute", () => {
-        const sitemapPaths = new Set(Object.values(sectionRoutes).map((path) => path.toLowerCase()));
-        const wildcardBases = config.matcher
-            .filter((path) => path.includes(":"))
-            .map((path) => path.replace(/\/:.*$/, "").toLowerCase());
+    it("Given_TheProxyMatcher_When_UnknownPathsAreChecked_Then_TheyAreCoveredSoTrailingSlashesAreNormalized", () => {
+        expect(["/does-not-exist/", "/AboutMe/", "/projects/can-of-books/"].every(matcherCovers)).toBe(true);
+    });
 
-        expect(wildcardBases.every((base) => sitemapPaths.has(base))).toBe(true);
+    it("Given_TheProxyMatcher_When_NextInternalsAndFilesAreChecked_Then_TheyAreSkipped", () => {
+        expect(["/_next/static/chunks/main.js", "/_next/image", "/sitemap.xml", "/robots.txt", "/Resume.pdf"].some(matcherCovers)).toBe(false);
     });
 });
 
@@ -136,14 +134,14 @@ describe("proxy project detail routes", () => {
         expect(rewriteTarget("/Projects/personal-fintech-app")).toBeNull();
     });
 
-    it("Given_TheProxyMatcher_When_Read_Then_ItIncludesTheProjectDetailWildcard", () => {
-        expect(config.matcher).toContain("/Projects/:path*");
+    it("Given_TheProxyMatcher_When_AProjectDetailPathIsChecked_Then_ItIsCovered", () => {
+        expect(matcherCovers("/Projects/personal-fintech-app")).toBe(true);
     });
 });
 
 describe("proxy style guide", () => {
     afterEach(() => {
-        siteConfig.sections.styleGuide = true;
+        siteConfig.sections.styleGuide = false;
     });
 
     it("Given_TheStyleGuideRoute_When_LookedUp_Then_TheStyleGuideSectionIsReturned", () => {
@@ -168,8 +166,8 @@ describe("proxy style guide", () => {
         expect(rewriteTarget("/StyleGuide")).toBeNull();
     });
 
-    it("Given_TheProxyMatcher_When_Read_Then_ItIncludesTheStyleGuideRoute", () => {
-        expect(config.matcher).toContain("/StyleGuide");
+    it("Given_TheProxyMatcher_When_TheStyleGuideRouteIsChecked_Then_ItIsCovered", () => {
+        expect(matcherCovers("/StyleGuide")).toBe(true);
     });
 });
 
@@ -274,9 +272,75 @@ describe("proxy lowercase redirects", () => {
         expect(redirectLocation(oddCasing)).toBeNull();
     });
 
-    it("Given_TheProxyMatcher_When_Read_Then_EveryLowercaseAliasIsListed", () => {
-        const lowercaseAliases = ["/aboutme", "/experience", "/projects", "/projects/:path*", "/contact", "/articles", "/styleguide"];
+    it("Given_TheProxyMatcher_When_LowercaseAliasesAreChecked_Then_EveryAliasAndItsTrailingSlashVariantIsCovered", () => {
+        const lowercaseAliases = ["/aboutme", "/experience", "/projects", "/projects/can-of-books", "/contact", "/articles", "/styleguide"];
 
-        expect(lowercaseAliases.every((alias) => config.matcher.includes(alias))).toBe(true);
+        expect(lowercaseAliases.flatMap((alias) => [alias, alias + "/"]).every(matcherCovers)).toBe(true);
+    });
+});
+
+describe("getTrailingSlashRedirectPath", () => {
+    it.each([
+        ["/aboutme/", "/AboutMe"],
+        ["/experience/", "/Experience"],
+        ["/projects/", "/Projects"],
+        ["/contact/", "/Contact"],
+        ["/articles/", "/Articles"],
+        ["/styleguide/", "/StyleGuide"],
+        ["/projects/can-of-books/", "/Projects/can-of-books"],
+    ])("Given_TheLowercaseAliasWithATrailingSlash_%s_When_Resolved_Then_TheCanonicalRouteIsReturned", (alias, canonical) => {
+        expect(getTrailingSlashRedirectPath(alias)).toBe(canonical);
+    });
+
+    it.each([
+        ["/AboutMe/", "/AboutMe"],
+        ["/Projects/personal-fintech-app/", "/Projects/personal-fintech-app"],
+        ["/ABOUTME/", "/ABOUTME"],
+        ["/does-not-exist/", "/does-not-exist"],
+    ])("Given_ThePathWithATrailingSlash_%s_When_Resolved_Then_TheSamePathWithoutTheSlashIsReturned", (path, expected) => {
+        expect(getTrailingSlashRedirectPath(path)).toBe(expected);
+    });
+
+    it("Given_APathWithSeveralTrailingSlashes_When_Resolved_Then_AllTrailingSlashesAreRemoved", () => {
+        expect(getTrailingSlashRedirectPath("/AboutMe///")).toBe("/AboutMe");
+    });
+
+    it("Given_TheRootPath_When_Resolved_Then_NoRedirectIsReturned", () => {
+        expect(getTrailingSlashRedirectPath("/")).toBeUndefined();
+    });
+
+    it.each(["/AboutMe", "/aboutme", "/does-not-exist"])(
+        "Given_ThePathWithoutATrailingSlash_%s_When_Resolved_Then_NoRedirectIsReturned",
+        (path) => {
+            expect(getTrailingSlashRedirectPath(path)).toBeUndefined();
+        },
+    );
+});
+
+describe("proxy trailing slash redirects", () => {
+    it("Given_ALowercaseAliasWithATrailingSlash_When_Requested_Then_TheResponseIsAPermanentRedirect", () => {
+        expect(redirectStatus("/aboutme/")).toBe(308);
+    });
+
+    it.each([
+        ["/aboutme/", "/AboutMe"],
+        ["/projects/can-of-books/", "/Projects/can-of-books"],
+        ["/AboutMe/", "/AboutMe"],
+        ["/Projects/personal-fintech-app/", "/Projects/personal-fintech-app"],
+        ["/does-not-exist/", "/does-not-exist"],
+    ])("Given_TheTrailingSlashPath_%s_When_Requested_Then_TheLocationIs_%s", (path, expected) => {
+        expect(redirectLocation(path)).toBe("http://localhost:3000" + expected);
+    });
+
+    it("Given_ALowercaseAliasWithATrailingSlashAndAQueryString_When_Requested_Then_TheQueryStringIsKept", () => {
+        expect(redirectLocation("/contact/?utm_source=resume")).toBe("http://localhost:3000/Contact?utm_source=resume");
+    });
+
+    it("Given_ACanonicalRouteWithATrailingSlashAndAQueryString_When_Requested_Then_TheQueryStringIsKept", () => {
+        expect(redirectLocation("/Experience/?utm_source=resume")).toBe("http://localhost:3000/Experience?utm_source=resume");
+    });
+
+    it("Given_ASwitchedOffSectionWithATrailingSlash_When_Requested_Then_ItRedirectsToTheCanonicalRouteWithoutTheSlash", () => {
+        expect(redirectLocation("/Articles/")).toBe("http://localhost:3000/Articles");
     });
 });
