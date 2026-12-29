@@ -11,13 +11,7 @@ export const projects: IProjectInfo[] = [
         description:
             "A practical multi-agent system (Research → Draft → Review) used to extend full-stack applications after the initial architecture and core features were built manually. Agents assist with research, implementation drafting, and consistency review while architecture, quality gates, and final decisions remain under human control.",
         toolList: ["Multi-Agent Orchestration", "TypeScript", "Next.js", "C# / .NET", "Prompt Engineering", "Human-in-the-Loop Review"],
-        urlList: [
-            {
-                name: "github",
-                url: "https://github.com/reichertc2", // update with specific repo if available
-                icon: faGithub,
-            },
-        ],
+        urlList: [],
         images: [
             {
                 image: personaAssets.workflowAiAgent,
