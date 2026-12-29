@@ -18,7 +18,8 @@ export const user: IUserData = {
             fullTime: true,
             notOpen: false
         },
-        profileURL: "https://github.com/reichertc2/portfolio-main-fe",
+        // Public profile, not the repository: this feeds the Person JSON-LD sameAs (#405).
+        profileURL: "https://github.com/reichertc2",
         // The logo lives in src/site.config.ts.
         logo: siteConfig.site.logo,
     },
