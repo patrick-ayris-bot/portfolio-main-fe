@@ -4,18 +4,20 @@ import React, {useId, useState} from "react";
 import {IJobInfo} from "@/app/_models/user";
 import TabSelectorButtons from "./TabSelectorButtons";
 import TabSelectorBody from "./TabSelectorBody";
+import {useCurrentDurations} from "./useCurrentDurations";
 
 interface ITabSelectorProps {
     jobExperience: IJobInfo[];
     /**
-     * Durations resolved on the server, keyed by job id. Resolved here as a fallback when not
-     * provided (for example in isolation), which is safe for closed ranges.
+     * Durations resolved on the server, keyed by job id. Used for the first render; after mount
+     * they are recalculated with the current date so "Present" roles stay current.
      */
     durations?: Record<string, string | null>;
 }
 
 export const TabSelector: React.FC<ITabSelectorProps> = ({jobExperience, durations}) => {
     const [displayedCompany, setDisplayedCompany] = useState<IJobInfo>(jobExperience[0]);
+    const currentDurations = useCurrentDurations(jobExperience, durations);
     const idPrefix = "experience" + useId().replace(/:/g, "");
 
     const openExperience = (id: string) => {
@@ -39,7 +41,7 @@ export const TabSelector: React.FC<ITabSelectorProps> = ({jobExperience, duratio
             />
             <TabSelectorBody
                 displayedCompany={displayedCompany}
-                duration={durations?.[displayedCompany.id]}
+                duration={currentDurations?.[displayedCompany.id]}
                 idPrefix={idPrefix}
                 hasPrevious={activeIndex > 0}
                 hasNext={activeIndex < jobExperience.length - 1}
