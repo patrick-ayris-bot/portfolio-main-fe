@@ -70,6 +70,17 @@ describe("buildStructuredData", () => {
         expect(built["@graph"][0]).not.toHaveProperty("publisher");
     });
 
+    it("Given_TheProfile_When_Built_Then_ThePersonSameAsListsOnlyProfileLinks", () => {
+        expect(graph()[1].sameAs).toEqual([
+            "https://github.com/reichertc2",
+            "https://www.linkedin.com/in/christopher-reichert/",
+        ]);
+    });
+
+    it("Given_TheProfile_When_Built_Then_ThePersonSameAsHasNoRepositoryUrl", () => {
+        expect(graph()[1].sameAs).not.toContain("https://github.com/reichertc2/portfolio-main-fe");
+    });
+
     it("Given_NoProfileLinks_When_Built_Then_ThePersonHasNoSameAs", () => {
         const built = buildStructuredData(siteConfig, profileWith({profileURL: "", socials: []})) as unknown as Graph;
 
