@@ -5,10 +5,10 @@
  * - src/site.config.ts (this file): site name, language, logo, resume file, navigation,
  *   section on/off switches, UI copy and button labels, contact form endpoint,
  *   and the SEO and analytics placeholders.
- * - data/user.ts: the person's content (profile, bio, jobs, projects, testimonials, contact details).
+ * - src/content/: the person's content (persona.ts, experience.ts, projects.ts, testimonials.ts).
+ * - public/persona/: persona images, the logo and the resume.
  * - .env.local: secrets such as NEXT_PUBLIC_CONTACT_FORM_EMAIL_KEY. Never put keys in this file.
  */
-import logoImage from "../public/logo_mark.svg";
 import type { ISiteConfig } from "@/app/_models/siteConfig";
 
 export const siteConfig: ISiteConfig = {
@@ -21,13 +21,14 @@ export const siteConfig: ISiteConfig = {
         // BCP 47 language tag for <html lang="..."> (e.g. "en", "es", "fr-CA").
         lang: "en",
         logo: {
-            image: logoImage,
+            // Path under public/.
+            image: "/persona/logo_mark.svg",
             alt: "CR Logo",
         },
     },
 
     resume: {
-        path: "/Resume.pdf",
+        path: "/persona/Resume.pdf",
         downloadName: "Resume.pdf",
     },
 
@@ -53,7 +54,7 @@ export const siteConfig: ISiteConfig = {
     },
 
     // Embedded Testimonials section on the home page. Set enabled: false (or leave
-    // testimonials empty in data/user.ts) to omit the section completely.
+    // testimonials empty in src/content/testimonials.ts) to omit the section completely.
     testimonials: {
         enabled: false,
     },
