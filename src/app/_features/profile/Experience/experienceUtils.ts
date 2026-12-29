@@ -91,8 +91,9 @@ export const calculateOpenRangeDuration = (tenure: string, now: Date): string | 
  * clean closed range is calculated, otherwise an open "Present" range is calculated against
  * the injected clock. Returns null when nothing can be determined (the duration is omitted).
  *
- * Call this on the server and pass the result down, so statically built HTML and the client
- * render use the same value (no hydration mismatch on "Present" roles).
+ * Call this on the server for the first render and pass the result down, so statically built
+ * HTML and the client render use the same value (no hydration mismatch on "Present" roles).
+ * The client then recalculates with the current date after mount.
  */
 export const resolveJobDuration = (
     job: {Tenure: string; duration?: string},
@@ -105,6 +106,13 @@ export const resolveJobDuration = (
     const tenure = job.Tenure ?? "";
     return calculateClosedRangeDuration(tenure) ?? calculateOpenRangeDuration(tenure, now);
 };
+
+/** Resolves each role's duration, keyed by job id. */
+export const resolveDurations = (
+    jobs: {id: string; Tenure: string; duration?: string}[],
+    now: Date,
+): Record<string, string | null> =>
+    Object.fromEntries(jobs.map((job) => [job.id, resolveJobDuration(job, now)]));
 
 /** Returns up to two uppercase initials for a company monogram ("Medical Solutions" -> "MS", "CodeFellows" -> "CF"). */
 export const getCompanyInitials = (companyName: string): string => {
