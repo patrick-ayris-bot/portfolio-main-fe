@@ -74,17 +74,41 @@ test.describe("Projects carousel and Details dialog (#395)", () => {
         }
     }
 
-    test("Single-image project cards hide carousel arrows", async ({page}) => {
-        await page.goto("/Projects", {waitUntil: "networkidle"});
+    // Carousel controls are checked per card, picked from the content by image count (#412, release PR #29).
+    const singleImageProjects = allProjects.filter((project) => project.images.length === 1);
+    const multiImageProjects = allProjects.filter((project) => project.images.length > 1);
+    const projectCard = (page: Page, title: string) =>
+        page.locator("article").filter({has: page.getByRole("heading", {name: title, exact: true})});
+    const arrowButtons = /^(Previous|Next) image/;
+    const dotButtons = /^Go to image/;
 
-        await expect(page.getByRole("button", {name: /^(Previous|Next) image/})).toHaveCount(0);
-    });
+    for (const project of singleImageProjects) {
+        test(`Given_TheProjectsPage_When_TheSingleImageCardFor_${project.slug}_IsShown_Then_ItHidesCarouselArrows`, async ({page}) => {
+            await page.goto("/Projects", {waitUntil: "networkidle"});
 
-    test("Single-image project cards hide the slide dots", async ({page}) => {
-        await page.goto("/Projects", {waitUntil: "networkidle"});
+            await expect(projectCard(page, project.title).getByRole("button", {name: arrowButtons})).toHaveCount(0);
+        });
 
-        await expect(page.getByRole("button", {name: /^Go to image/})).toHaveCount(0);
-    });
+        test(`Given_TheProjectsPage_When_TheSingleImageCardFor_${project.slug}_IsShown_Then_ItHidesTheSlideDots`, async ({page}) => {
+            await page.goto("/Projects", {waitUntil: "networkidle"});
+
+            await expect(projectCard(page, project.title).getByRole("button", {name: dotButtons})).toHaveCount(0);
+        });
+    }
+
+    for (const project of multiImageProjects) {
+        test(`Given_TheProjectsPage_When_TheMultiImageCardFor_${project.slug}_IsShown_Then_ItShowsCarouselArrows`, async ({page}) => {
+            await page.goto("/Projects", {waitUntil: "networkidle"});
+
+            await expect(projectCard(page, project.title).getByRole("button", {name: arrowButtons})).toHaveCount(2);
+        });
+
+        test(`Given_TheProjectsPage_When_TheMultiImageCardFor_${project.slug}_IsShown_Then_ItsSlideDotCountEqualsItsImageCount`, async ({page}) => {
+            await page.goto("/Projects", {waitUntil: "networkidle"});
+
+            await expect(projectCard(page, project.title).getByRole("button", {name: dotButtons})).toHaveCount(project.images.length);
+        });
+    }
 
     test("Project cards are not wrapped in a clickable link", async ({page}) => {
         await page.goto("/Projects", {waitUntil: "networkidle"});
