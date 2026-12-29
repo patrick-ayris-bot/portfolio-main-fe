@@ -30,10 +30,12 @@ test.describe("Live-site polish (#396) lowercase redirects", () => {
                 .toEqual([308, redirect.to]);
         });
 
-        test(`${redirect.from} ends on ${redirect.to} with HTTP 200 after following redirects`, async ({request}) => {
+        test(`${redirect.from} ends on ${redirect.to} after following redirects`, async ({request}) => {
             const response = await request.get(redirect.from);
+            // /StyleGuide is switched off for the live site (#401), so its canonical route answers 404.
+            const expectedStatus = redirect.to === "/StyleGuide" ? 404 : 200;
 
-            expect([response.status(), new URL(response.url()).pathname]).toEqual([200, redirect.to]);
+            expect([response.status(), new URL(response.url()).pathname]).toEqual([expectedStatus, redirect.to]);
         });
     }
 
@@ -56,13 +58,19 @@ test.describe("Live-site polish (#396) lowercase redirects", () => {
         expect(response.status()).toBe(404);
     });
 
-    for (const canonical of ["/AboutMe", "/Experience", "/Projects", "/Projects/personal-fintech-app", "/Contact", "/StyleGuide"]) {
+    for (const canonical of ["/AboutMe", "/Experience", "/Projects", "/Projects/personal-fintech-app", "/Contact"]) {
         test(`${canonical} is not redirected`, async ({request}) => {
             const response = await request.get(canonical, {maxRedirects: 0});
 
             expect(response.status()).toBe(200);
         });
     }
+
+    test("/StyleGuide is not redirected and returns HTTP 404 because the Style Guide section is switched off", async ({request}) => {
+        const response = await request.get("/StyleGuide", {maxRedirects: 0});
+
+        expect(response.status()).toBe(404);
+    });
 
     test("sitemap.xml keeps the canonical PascalCase routes", async ({request}) => {
         const xml = await (await request.get("/sitemap.xml")).text();

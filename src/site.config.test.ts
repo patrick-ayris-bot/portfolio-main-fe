@@ -7,16 +7,16 @@ describe("siteConfig", () => {
         expect(Object.keys(siteConfig.sections).sort()).toEqual(requiredSections);
     });
 
-    it("Given_DefaultConfig_When_Read_Then_EverySectionExceptArticlesIsOn", () => {
+    it("Given_DefaultConfig_When_Read_Then_EverySectionExceptArticlesAndStyleGuideIsOn", () => {
         const otherSections = Object.entries(siteConfig.sections)
-            .filter(([section]) => section !== "articles")
+            .filter(([section]) => section !== "articles" && section !== "styleGuide")
             .map(([, enabled]) => enabled);
 
         expect(otherSections.every(Boolean)).toBe(true);
     });
 
-    it("Given_DefaultConfig_When_Read_Then_StyleGuideIsOn", () => {
-        expect(siteConfig.sections.styleGuide).toBe(true);
+    it("Given_DefaultConfig_When_Read_Then_StyleGuideIsOffForTheLiveSite", () => {
+        expect(siteConfig.sections.styleGuide).toBe(false);
     });
 
     it("Given_DefaultConfig_When_Read_Then_StyleGuideIsNotInTheNavigation", () => {
@@ -116,5 +116,12 @@ describe("siteConfig site URL override", () => {
 
         expect(await loadSiteUrl()).toBe("https://example.com");
     });
-});
 
+    it("Given_DefaultConfig_When_Read_Then_TestimonialsAreOffUntilThereAreRealQuotes", () => {
+        expect(siteConfig.testimonials.enabled).toBe(false);
+    });
+
+    it("Given_DefaultConfig_When_Read_Then_TheUnusedSeeExperienceCopyIsRemoved", () => {
+        expect(siteConfig.copy).not.toHaveProperty("seeExperience");
+    });
+});
