@@ -90,7 +90,7 @@ export const user: IUserData = {
             CompanyName: "CodeFellows",
             Position: "Full Stack developer",
             CompanyURL: "https://www.codefellows.com",
-            Tenure: "July 2021- February 2022",
+            Tenure: "July 2021 - February 2022",
             BulletPoints: [
                 "Developed full stack applications from MERN to Django and Next with Postgres. Introduced to TDD with Pytest.",
                 "Pair and mob programmed full stack applications for projects.",
@@ -127,11 +127,6 @@ export const user: IUserData = {
                 "A personal full-stack application that helps users determine portfolio allocations by turning financial goals and risk preferences into clear, actionable recommendations. Built with Flask, React TypeScript, and Tailwind to practice clean API design, state management, and a focused user workflow.",
             toolList: ["Flask", "React TS", "Tailwind"],
             urlList: [
-                {
-                    name: "github",
-                    url: "https://github.com/reichertc2",
-                    icon: faGithub,
-                },
             ],
             images: [
                 {
@@ -165,11 +160,6 @@ export const user: IUserData = {
                 "Full-stack retro text-based adventure game built with Django, React, and Tailwind. Pair- and mob-programmed with three teammates; containerized with Docker and deployed to Vercel. Focused on clean game state, API design, and collaborative delivery.",
             toolList: ["Django", "Next.js", "Tailwind", "VS Code"],
             urlList: [
-                {
-                    name: "github",
-                    url: "https://github.com/reichertc2",
-                    icon: faGithub,
-                },
             ],
             images: [
                 {
@@ -297,7 +287,7 @@ export const user: IUserData = {
     contactInfo: {
         email: "chris.a.reichert@gmail.com",
         contactBrief:
-            "For collaborators, recruiters, and for anyone with a serious project or question.",
+            "For collaborators, recruiters, and anyone with a serious project or question.",
         socials: [
             {
                 id: "ci-01",

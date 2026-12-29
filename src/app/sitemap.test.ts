@@ -82,7 +82,7 @@ describe("sitemap", () => {
 
 describe("sitemap style guide", () => {
     afterEach(() => {
-        siteConfig.sections.styleGuide = true;
+        siteConfig.sections.styleGuide = false;
     });
 
     it("Given_TheSectionRoutes_When_Read_Then_StyleGuideMapsToTheStyleGuideRoute", () => {
@@ -105,7 +105,7 @@ describe("sitemap style guide", () => {
         expect(sitemap().map((entry) => entry.url).some((url) => url.endsWith("/StyleGuide"))).toBe(false);
     });
 
-    it("Given_TheDefaultConfig_When_TheSitemapIsBuilt_Then_StyleGuideIsListed", () => {
-        expect(sitemap().map((entry) => entry.url).some((url) => url.endsWith("/StyleGuide"))).toBe(true);
+    it("Given_TheDefaultConfig_When_TheSitemapIsBuilt_Then_StyleGuideIsNotListed", () => {
+        expect(sitemap().map((entry) => entry.url).some((url) => url.endsWith("/StyleGuide"))).toBe(false);
     });
 });

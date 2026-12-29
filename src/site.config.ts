@@ -49,13 +49,13 @@ export const siteConfig: ISiteConfig = {
         contact: true,
         // Demo page at /StyleGuide showing the theme tokens and UI components. Not in the nav.
         // Set to false before going live to return HTTP 404 for /StyleGuide and drop it from sitemap.xml.
-        styleGuide: true,
+        styleGuide: false,
     },
 
     // Embedded Testimonials section on the home page. Set enabled: false (or leave
     // testimonials empty in data/user.ts) to omit the section completely.
     testimonials: {
-        enabled: true,
+        enabled: false,
     },
 
     copy: {
@@ -92,7 +92,6 @@ export const siteConfig: ISiteConfig = {
         frameworks: "Frameworks",
         cloudDevOps: "Cloud & DevOps",
         focusHeading: "What I focus on",
-        seeExperience: "See experience",
         // experienceSummary: "6 roles · 2006–present · software, project management, military leadership",
         previousRole: "Previous role",
         nextRole: "Next role",

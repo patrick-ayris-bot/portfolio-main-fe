@@ -47,11 +47,38 @@ export const getCanonicalRedirectPath = (pathname: string): string | undefined =
     return undefined;
 };
 
-/** Permanent (308) redirect to the canonical path, keeping the query string (including RSC prefetch params). */
+/**
+ * Permanent (308) redirect to the given path. The query string is kept, except Next.js drops its
+ * internal `_rsc` cache-busting param from the redirect URL.
+ */
 const redirectToCanonical = (request: NextRequest, canonicalPath: string): NextResponse => {
-    const url = request.nextUrl.clone();
+    // A plain URL is used on purpose: a cloned NextURL keeps the request's trailing slash when the
+    // pathname is replaced, which would turn "/aboutme/" into "/AboutMe/" and add a second hop.
+    const url = new URL(request.url);
     url.pathname = canonicalPath;
     return NextResponse.redirect(url, 308);
+};
+
+/** Removes trailing slashes from a path, keeping the root path "/". */
+export const stripTrailingSlashes = (pathname: string): string => {
+    const stripped = pathname.replace(/\/+$/, "");
+    return stripped === "" ? "/" : stripped;
+};
+
+/**
+ * The path a trailing-slash request should permanently redirect to, or undefined when the path has no
+ * trailing slash. A lowercase alias goes straight to its canonical route ("/aboutme/" -> "/AboutMe");
+ * any other path only loses its trailing slash ("/AboutMe/" -> "/AboutMe").
+ *
+ * next.config.js sets skipTrailingSlashRedirect, so Next.js no longer strips trailing slashes before
+ * the proxy runs. Without that, "/aboutme/" took two hops: "/aboutme/" -> "/aboutme" -> "/AboutMe".
+ */
+export const getTrailingSlashRedirectPath = (pathname: string): string | undefined => {
+    const path = stripTrailingSlashes(pathname);
+    if (path === pathname) {
+        return undefined;
+    }
+    return getCanonicalRedirectPath(path) ?? path;
 };
 
 /**
@@ -62,6 +89,11 @@ const redirectToCanonical = (request: NextRequest, canonicalPath: string): NextR
  */
 export function proxy(request: NextRequest) {
     const {pathname} = request.nextUrl;
+
+    const trailingSlashTarget = getTrailingSlashRedirectPath(pathname);
+    if (trailingSlashTarget) {
+        return redirectToCanonical(request, trailingSlashTarget);
+    }
 
     const canonicalPath = getCanonicalRedirectPath(pathname);
     if (canonicalPath) {
@@ -76,24 +108,10 @@ export function proxy(request: NextRequest) {
 }
 
 /**
- * Keep aligned with sectionRoutes in src/app/sitemap.ts (plus sub-route wildcards).
- * The matcher is case-sensitive, so each lowercase alias is listed too. Tested in src/proxy.test.ts.
+ * Runs on every page path, including trailing-slash variants, so the proxy can normalize trailing
+ * slashes itself. Next.js internals and files with an extension (public assets, sitemap.xml,
+ * robots.txt) are skipped.
  */
 export const config = {
-    matcher: [
-        "/AboutMe",
-        "/Experience",
-        "/Projects",
-        "/Projects/:path*",
-        "/Articles",
-        "/Contact",
-        "/StyleGuide",
-        "/aboutme",
-        "/experience",
-        "/projects",
-        "/projects/:path*",
-        "/articles",
-        "/contact",
-        "/styleguide",
-    ],
+    matcher: ["/((?!_next/|.*\\..*).*)"],
 };

@@ -88,8 +88,6 @@ export interface ISiteCopy {
     cloudDevOps: string;
     /** Heading above the optional About focus cards. */
     focusHeading: string;
-    /** Label of the About page link to the Experience section (a decorative arrow is added). */
-    seeExperience: string;
     /** Optional one-line summary under the Experience page heading. Omitted when unset or blank. */
     experienceSummary?: string;
     /** Label of the Experience panel button that shows the previous (newer) role. */
