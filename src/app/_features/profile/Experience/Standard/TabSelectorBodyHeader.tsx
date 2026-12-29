@@ -2,6 +2,7 @@ import Link from "next/link";
 import React from "react";
 import {IJobInfo} from "@/app/_models/user";
 import CompanyMonogram from "./CompanyMonogram";
+import RoleDuration from "./RoleDuration";
 
 interface ITabSelectorBodyHeaderProps {
     displayedCompany: IJobInfo;
@@ -52,10 +53,7 @@ export const TabSelectorBodyHeader: React.FC<ITabSelectorBodyHeaderProps> = ({
                         {durationText && (
                             <>
                                 {tenure && " "}
-                                {/* Keep the separator and duration together so they wrap as one piece. */}
-                                <span className="whitespace-nowrap" data-testid="role-duration">
-                                    {tenure ? `· ${durationText}` : durationText}
-                                </span>
+                                <RoleDuration durationText={durationText} hasTenure={Boolean(tenure)}/>
                             </>
                         )}
                     </p>
