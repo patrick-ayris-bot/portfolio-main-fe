@@ -1,5 +1,6 @@
 import {expect, test} from "@playwright/test";
 import {allProjects, findProject, projectPath, site, user} from "./content";
+import {personaAssets} from "../src/content/assets";
 
 const SAMPLE_AUTHORS = (user.testimonials ?? []).map((testimonial) => testimonial.author);
 const PROFILE_URL = user.profile.profileURL;
@@ -171,4 +172,30 @@ test.describe("Content cleanup (#401) trailing slashes", () => {
 
         expect(new URL(response.headers()["location"], "http://127.0.0.1").pathname).toBe(site.resumePath);
     });
+});
+
+test.describe("Legacy persona asset links (#412)", () => {
+    // The old root URL is the file name at the root (the file name at the site root).
+    const legacyRootUrl = (currentPath: string) => "/" + currentPath.split("/").pop();
+    const legacyAssets = [personaAssets.profile, site.logoPath].map((to) => ({from: legacyRootUrl(to), to}));
+
+    for (const asset of legacyAssets) {
+        test(asset.from + " answers with a permanent redirect", async ({request}) => {
+            const response = await request.get(asset.from, {maxRedirects: 0});
+
+            expect(response.status()).toBe(308);
+        });
+
+        test(asset.from + " redirects to " + asset.to, async ({request}) => {
+            const response = await request.get(asset.from, {maxRedirects: 0});
+
+            expect(new URL(response.headers()["location"], "http://127.0.0.1").pathname).toBe(asset.to);
+        });
+
+        test("the redirect target of " + asset.from + " is served", async ({request}) => {
+            const response = await request.get(asset.to);
+
+            expect(response.status()).toBe(200);
+        });
+    }
 });

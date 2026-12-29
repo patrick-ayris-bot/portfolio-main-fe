@@ -28,6 +28,7 @@ export const site = {
     name: readSetting("name"),
     resumePath: readSetting("path"),
     resumeDownloadName: readSetting("downloadName"),
+    logoPath: readSetting("image"),
 };
 
 /** All projects in display order: featured projects, then other projects. */
