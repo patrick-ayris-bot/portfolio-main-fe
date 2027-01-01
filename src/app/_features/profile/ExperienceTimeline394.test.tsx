@@ -350,9 +350,15 @@ describe("Experience role detail panel", () => {
     });
 
     it("Given_APresentRole_When_RenderedWithAClock_Then_TheDurationIsCalculatedFromThatClock", () => {
-        render(<Experience jobExperience={[job({Tenure: "December 2023 - Present"})]} now={new Date(2026, 11, 27)}/>);
+        // After mount the durations follow the real clock, so pin it to the injected date.
+        jest.useFakeTimers({now: new Date(2026, 11, 27)});
+        try {
+            render(<Experience jobExperience={[job({Tenure: "December 2023 - Present"})]} now={new Date(2026, 11, 27)}/>);
 
-        expect(screen.getByRole("tabpanel").querySelector("p.tabular-nums")).toHaveTextContent(/^December 2023 - Present · 3 yrs 1 mo$/);
+            expect(screen.getByRole("tabpanel").querySelector("p.tabular-nums")).toHaveTextContent(/^December 2023 - Present · 3 yrs 1 mo$/);
+        } finally {
+            jest.useRealTimers();
+        }
     });
 
     it("Given_AnExplicitDuration_When_Rendered_Then_TheOverrideIsShown", () => {
